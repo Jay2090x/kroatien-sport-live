@@ -135,11 +135,26 @@ export const TVGUIDE =
  * - kicker.ch "Torhüter NK Varazdin | 1. HNL 2026/27"
  * Fantasy-Vergleichsseiten (26.11.2026): LigaInsider "Wer punktet besser | Josip Stanišić VS Chris Führich"
  * Statistik-Vergleichsseiten (27.11.2026): weltfussball.de "Hajduk Split - Sint-Truidense VV: Direkter Vergleich & Bilanz"
+ * Ergebnis-/Spieltagsseiten (29.11.2026): sportschau.de "Fußball Nations League C Frauen: Kroatien gegen Gibraltar -
+ *   Ergebnisse - 2. Gruppenspieltag - 2027" (Datenseite, stand mit Vatreni-Etikett im Fußball-Feed)
  */
 // TV-/Programmhinweise im Format "26.11. — UEFA Europa League: Dinamo Zagreb — Bayer 04 Leverkusen"
 // (WDR, 21.11.2026) sind Termineinträge, keine Meldungen.
 export const MATCHPAGE =
-  /^\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*[—–-]\s*[^:]{3,60}:\s*.{3,50}\s[—–-]\s.{3,50}$|[-–|]\s*(?:fu(?:ß|ss)ball\s*[-–|]\s*)?kader\s+20\d{2}\/(?:20)?\d{2}\s*$|\|\s*1\.\s*hnl\s+20\d{2}\/\d{2,4}\s*$|^aufstellung\s|\bgegen\b.{3,60}\baufstellung\s*[-–|]|^tickets? (f[uü]r|for)\b|last-minute-angebote|tickets?.{0,20}preise|^wer punktet besser\b|:\s*direkter vergleich\b|\bdirekter vergleich\s*(?:&|und)\s*bilanz\b|^[^,]{3,60} [-–] [^,]{3,60}, [^,]{0,20}\b(?:hnl|liga|league|cup|kup|division)\b[^,]{0,20} 20\d{2}(\/\d{2,4})?, [\p{L} ]{3,30}$/iu;
+  /^\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*[—–-]\s*[^:]{3,60}:\s*.{3,50}\s[—–-]\s.{3,50}$|[-–|]\s*(?:fu(?:ß|ss)ball\s*[-–|]\s*)?kader\s+20\d{2}\/(?:20)?\d{2}\s*$|\|\s*1\.\s*hnl\s+20\d{2}\/\d{2,4}\s*$|^aufstellung\s|\bgegen\b.{3,60}\baufstellung\s*[-–|]|^tickets? (f[uü]r|for)\b|last-minute-angebote|tickets?.{0,20}preise|^wer punktet besser\b|:\s*direkter vergleich\b|\bdirekter vergleich\s*(?:&|und)\s*bilanz\b|\s[-–|]\s(?:ergebnisse?|spielplan|tabelle|aufstellungen?|statistiken?)\s[-–|]\s[^-–|]{0,40}spieltag\b|^[^,]{3,60} [-–] [^,]{3,60}, [^,]{0,20}\b(?:hnl|liga|league|cup|kup|division)\b[^,]{0,20} 20\d{2}(\/\d{2,4})?, [\p{L} ]{3,30}$/iu;
+
+/**
+ * Mehrdeutige Spielernamen: "Budimir" ist auch Vor- und Familienname anderer Personen – Portal.hr
+ * "Budimir: Die Sanierung der Pfeiler der Pelješac-Brücke soll im Frühjahr beginnen …" (28.11.2026) stand
+ * im Fußball-Feed und unter den Sport-Schlagzeilen. Solche Namen zählen nur als Fußballbezug mit Vorname
+ * ("Ante Budimir") oder weiterem Fußball-Stichwort im Titel.
+ */
+const AMBIGUOUS_NAME = /(?<!ante\s)budimir\p{L}*/giu;
+const FOOTBALL_CONTEXT = /\btor(?:e|es)?\b|treffer|trifft|st(?:ü|ue)rmer|osasuna|la ?liga|\bgol\p{L}*|napada[cč]|elfmeter|penal|\bspiel|utakmic|\bmatch/iu;
+export function footballRelevant(title: string): boolean {
+  if (FOOTBALL.test(title.replace(AMBIGUOUS_NAME, " "))) return true;
+  return FOOTBALL.test(title) && FOOTBALL_CONTEXT.test(title);
+}
 
 /** Datum im Titel (z. B. "29.09.2026") deutlich vor dem Veröffentlichungstag → alte Meldung */
 export function titleDateTooOld(title: string, publishedIso: string, maxDays = 2): boolean {
@@ -229,6 +244,8 @@ function make(title: string, url: string, source: string, iso: string, lang: Lan
   // "Vatreni" = Fußball-Nationalteam. "reprezentacija" allein trifft auch andere Sportarten
   // (19.11.2026: HRT "Hrvatska reprezentacija otputovala u Kinu na SP" – Karate-Team-WM) → kein Vatreni-Etikett.
   if (scored.tag === "vatreni" && sport !== "football") scored.tag = undefined;
+  // Frauen-Nationalteam ist nicht "Vatreni" (29.11.2026: sportschau "Nations League C Frauen: Kroatien gegen Gibraltar …")
+  if (scored.tag === "vatreni" && /frauen|women|(?<!\p{L})(?:žen|zen(?:e|sk))|(?<!\p{L})kraljice(?!\p{L})/iu.test(title)) scored.tag = undefined;
   return { title, url, source, publishedAt: iso, lang, sport, ...scored };
 }
 
@@ -253,7 +270,7 @@ async function loadHrt(): Promise<NewsItem[]> {
     else if (HRT_SPORT_CATEGORIES[path]) {
       // andere Sportarten: nur mit kroatischem Bezug (Stichwortliste)
       if (isCroatianHeadline(it.title)) sport = sportOf(it.title, HRT_SPORT_CATEGORIES[path]);
-      else if (FOOTBALL.test(it.title) && CROATIAN.test(it.title)) sport = "football";
+      else if (footballRelevant(it.title) && CROATIAN.test(it.title)) sport = "football";
     }
     if (!sport) continue;
     out.push(make(it.title, it.link, "HRT Sport", iso, "hr", sport));
@@ -277,7 +294,7 @@ async function loadGoogle(feed: (typeof GOOGLE_FEEDS)[number]): Promise<NewsItem
     if (!CROATIAN.test(title) && !isCroatianHeadline(title)) continue;
     let sport: Sport | "other";
     if (feed.football) {
-      if (!FOOTBALL.test(title)) continue;
+      if (!footballRelevant(title)) continue;
       // Basketball-Ergebnis (z. B. "Zadar - Dinamo Zagreb 87:61") ist kein Fußball
       if (/\b\d{2,3}\s*:\s*\d{2,3}\b/.test(title)) continue;
       sport = "football";
@@ -479,5 +496,5 @@ export async function loadNews(): Promise<NewsItem[]> {
 
 /** Gesamter Pool (alle Sportarten, beide Sprachen), 5 min gecacht. */
 export function getNews(): Promise<Sourced<NewsItem[]> | null> {
-  return cachedSource(["news-v23"], REVALIDATE.news, loadNews);
+  return cachedSource(["news-v24"], REVALIDATE.news, loadNews);
 }
