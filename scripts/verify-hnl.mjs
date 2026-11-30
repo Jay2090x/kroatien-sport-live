@@ -29,8 +29,14 @@ const next = Number((await getJson(`${TSDB}/eventsnextleague.php?id=${LEAGUE}`))
 const T = new Map();
 const row = (t) => T.get(t) ?? (T.set(t, { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 }), T.get(t));
 let postponed = [];
-for (let r = 1; r <= next; r++) {
+// Nicht bei `next` aufhören: ist das nächste Spiel ein Nachholspiel einer frühen Runde
+// (30.11.2026: Rijeka – Dinamo, 2. Runde), wären sonst nur Runde 1–2 gezählt. Weiter bis
+// zur ersten Runde ab `next` ohne ein einziges beendetes Spiel.
+let last = 0;
+for (let r = 1; r <= 36; r++) {
   const evs = (await getJson(`${TSDB}/eventsround.php?id=${LEAGUE}&r=${r}&s=${season}`)).events ?? [];
+  if (r > next && !evs.some((e) => ["FT", "AET", "PEN"].includes(e.strStatus) && e.intHomeScore != null)) break;
+  last = r;
   for (const e of evs) {
     row(e.strHomeTeam);
     row(e.strAwayTeam);
@@ -64,7 +70,7 @@ const nameOf = (c) => w.match(new RegExp(`\\|name_${c}=\\[\\[[^|\\]]+\\|([^\\]]+
 const norm = (s) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(g?hnk|nk)\s+/, "").split(" ")[0];
 let ok = true;
-console.log(`Saison ${season} · TSDB bis Runde ${next} · Wikipedia-Stand: ${updated}`);
+console.log(`Saison ${season} · TSDB bis Runde ${last} (nächstes Spiel: Runde ${next}) · Wikipedia-Stand: ${updated}`);
 console.log("Pl  Team (TSDB)               Sp  S  U  N  Tore   Pkt | Wikipedia");
 order.forEach((code, i) => {
   const wpRow = { team: nameOf(code), w: val("win", code), d: val("draw", code), l: val("loss", code), gf: val("gf", code), ga: val("ga", code) };

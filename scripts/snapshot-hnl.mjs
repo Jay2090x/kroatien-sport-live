@@ -51,16 +51,53 @@ if (!/^\d{4}-\d{4}$/.test(season ?? "")) throw new Error(`no current season: ${s
 await pause();
 const nextRaw = Number((await getJson(`${TSDB}/eventsnextleague.php?id=${LEAGUE}`)).events?.[0]?.intRound);
 const nextRound = Number.isFinite(nextRaw) && nextRaw > 0 ? nextRaw : 0;
-const current = nextRound === 0 ? ROUNDS_PER_SEASON : Math.min(ROUNDS_PER_SEASON, nextRound);
 
 const KEEP = [
   "idEvent", "strHomeTeam", "strAwayTeam", "intHomeScore", "intAwayScore", "intRound",
   "strTimestamp", "dateEvent", "strTime", "strStatus", "strPostponed",
 ];
+const roundCache = new Map();
+async function loadRound(r) {
+  if (!roundCache.has(r)) {
+    await pause();
+    roundCache.set(r, (await getJson(`${TSDB}/eventsround.php?id=${LEAGUE}&r=${r}&s=${season}`)).events ?? []);
+  }
+  return roundCache.get(r);
+}
+
+// Wie roundDone() in src/lib/sources/hnl.ts: Runde abgeschlossen bis auf Nachholspiele
+// (offene Spiele in der Minderheit und verschoben bzw. >7 Tage nach dem letzten Spiel).
+const FINISHED = new Set(["FT", "AET", "PEN", "MATCH FINISHED", "AFTER EXTRA TIME", "AFTER PENALTIES"]);
+const POSTPONED = new Set(["PST", "POSTPONED", "CANC", "CANCELLED", "ABD", "ABANDONED", "SUSP"]);
+const kick = (e) => (e.strTimestamp ? Date.parse(`${e.strTimestamp.replace(/Z$/, "")}Z`) : e.dateEvent ? Date.parse(`${e.dateEvent}T${e.strTime || "00:00:00"}Z`) : NaN);
+const done = (e) => FINISHED.has((e.strStatus ?? "").toUpperCase().trim()) && e.intHomeScore != null && e.intHomeScore !== "";
+function roundDone(evs) {
+  if (!evs.length) return false;
+  const open = evs.filter((e) => !done(e));
+  if (!open.length) return true;
+  if (open.length * 2 >= evs.length) return false;
+  const kicks = evs.filter(done).map(kick).filter(Number.isFinite);
+  if (!kicks.length) return false;
+  const last = Math.max(...kicks);
+  return open.every((e) => {
+    const st = (e.strStatus ?? "").toUpperCase().trim();
+    const k = kick(e);
+    return POSTPONED.has(st) || e.strPostponed === "yes" || !Number.isFinite(k) || k - last > 7 * 24 * 3600_000 ||
+      k < Date.now() - 3 * 3600_000; // längst vorbei ohne Ergebnis = verschoben
+  });
+}
+
+// TheSportsDB nennt als "nächstes" Spiel ggf. ein Nachholspiel einer frühen Runde
+// (30.11.2026: Rijeka – Dinamo, 2. Runde, 03.12.) – dann bis zur laufenden Runde weiterzählen.
+let current = nextRound === 0 ? ROUNDS_PER_SEASON : Math.min(ROUNDS_PER_SEASON, nextRound);
+while (nextRound !== 0 && current < ROUNDS_PER_SEASON && roundDone(await loadRound(current))) {
+  if (!(await loadRound(current + 1)).length) break;
+  current++;
+}
+
 const events = [];
 for (let r = 1; r <= current; r++) {
-  await pause();
-  const evs = (await getJson(`${TSDB}/eventsround.php?id=${LEAGUE}&r=${r}&s=${season}`)).events ?? [];
+  const evs = await loadRound(r);
   if (!evs.length) throw new Error(`round ${r}: no events`);
   for (const e of evs) events.push(Object.fromEntries(KEEP.map((k) => [k, e[k] ?? null])));
 }
@@ -75,6 +112,7 @@ const snapshot = {
   league: LEAGUE,
   season,
   nextRound,
+  currentRound: current,
   fetchedAt: new Date().toISOString(),
   events,
 };

@@ -60,6 +60,8 @@ export interface HnlData {
   previousRound: number | null;
   previousRoundMatches: HnlMatch[];
   postponed: HnlMatch[];
+  /** Nachholspiele früherer Runden mit neuem Termin (noch nicht gespielt) */
+  catchUp: HnlMatch[];
   /** alle Saisonspiele (für die Spielerseite) */
   matches: HnlMatch[];
   /** true = Anstoßzeiten/Verlegungen mit dem offiziellen Spielplan (hnl.hr) abgeglichen */
@@ -132,6 +134,50 @@ export function mapTsdbEvent(e: TsdbEvent, now = Date.now()): HnlMatch {
     awayScore: state === "scheduled" || state === "postponed" ? null : as,
     state,
   };
+}
+
+/**
+ * Ist eine Runde bis auf Nachholspiele abgeschlossen? Offene Spiele zählen nur dann
+ * nicht, wenn sie in der Minderheit sind und verschoben bzw. deutlich (>7 Tage) nach dem
+ * letzten gespielten Spiel der Runde angesetzt sind – ein Sonntagsspiel derselben Runde
+ * hält die Runde also weiter offen, ein Nachholspiel Monate später nicht.
+ */
+const CATCH_UP_GAP_MS = 7 * 24 * 3600_000;
+export function roundDone(events: TsdbEvent[], now: number): boolean {
+  if (!events.length) return false;
+  const ms = events.map((e) => mapTsdbEvent(e, now));
+  const open = ms.filter((m) => m.state !== "finished");
+  if (!open.length) return true;
+  if (open.length * 2 >= ms.length) return false;
+  const kicks = ms.filter((m) => m.state === "finished" && m.kickoff).map((m) => Date.parse(m.kickoff!));
+  if (!kicks.length) return false;
+  const last = Math.max(...kicks);
+  return open.every((m) => m.state === "postponed" || !m.kickoff || Date.parse(m.kickoff) - last > CATCH_UP_GAP_MS);
+}
+
+/**
+ * Laufende Runde bestimmen. TheSportsDB (eventsnextleague, Free-Key: nur 1 Spiel) nennt
+ * das zeitlich nächste Spiel – ist das ein Nachholspiel (30.11.2026: Rijeka – Dinamo aus
+ * der 2. Runde am 03.12.), wäre "nächste Runde" = 2 und Tabelle/Runden würden nur aus
+ * Runde 1–2 berechnet. Daher ab dort weiterzählen, solange die Runde abgeschlossen ist
+ * und die folgende Runde Spiele hat. `null` von load = Runde nicht verfügbar.
+ */
+export async function resolveCurrentRound(
+  nextRound: number,
+  load: (r: number) => Promise<TsdbEvent[] | null> | TsdbEvent[] | null,
+  now: number
+): Promise<number> {
+  if (nextRound <= 0) return ROUNDS_PER_SEASON;
+  let r = Math.min(ROUNDS_PER_SEASON, nextRound);
+  while (r < ROUNDS_PER_SEASON) {
+    const evs = await load(r);
+    if (!evs || !roundDone(evs, now)) break;
+    const nxt = await load(r + 1);
+    if (!nxt) throw new Error(`HNL: round ${r + 1} unavailable`);
+    if (!nxt.length) break;
+    r++;
+  }
+  return r;
 }
 
 export function computeTable(matches: HnlMatch[], teams: string[]): HnlRow[] {
@@ -230,18 +276,24 @@ export async function loadHnl(now = Date.now(), official: OfficialHnlMatch[] | n
   const season = await getSeason();
   const nextRound = await getNextRound();
   if (nextRound === null) throw new Error("TSDB: next round unknown");
-  const current = nextRound === 0 ? ROUNDS_PER_SEASON : nextRound;
-  const lastRound = Math.min(ROUNDS_PER_SEASON, current);
-
-  const roundNumbers = Array.from({ length: lastRound }, (_, k) => k + 1);
-  const rounds = await mapLimit(roundNumbers, 4, async (r) => {
-    // Runden, die >3 Runden zurückliegen, sind meist abgeschlossen → seltener laden.
+  const raw = nextRound === 0 ? ROUNDS_PER_SEASON : Math.min(ROUNDS_PER_SEASON, nextRound);
+  // Runde laden: weit zurückliegende Runden (abgeschlossen) selten, Runden mit offenen
+  // Spielen (Nachholspiele) und die letzten Runden stündlich.
+  const fetchRound = async (r: number, current: number) => {
     if (r >= current - 3) return getRound(season, r, false);
     const archived = await getRound(season, r, true);
-    // Enthält eine alte Runde Nachholspiele (verschoben/offen), stündlich nachladen.
     const open = archived?.data.some((e) => mapTsdbEvent(e, now).state !== "finished");
     return open ? ((await getRound(season, r, false)) ?? archived) : archived;
-  });
+  };
+  const current = await resolveCurrentRound(
+    raw,
+    async (r) => (await fetchRound(r, r + 4))?.data ?? null,
+    now
+  );
+  const lastRound = current;
+
+  const roundNumbers = Array.from({ length: lastRound }, (_, k) => k + 1);
+  const rounds = await mapLimit(roundNumbers, 4, (r) => fetchRound(r, current));
   const missing = roundNumbers.filter((_, k) => rounds[k] === null);
   if (missing.length) throw new Error(`TSDB: rounds missing (${missing.join(",")})`);
 
@@ -277,6 +329,9 @@ function buildHnl(
     ? all.filter((m) => m.round === previousRound && m.state !== "postponed").sort(byKick)
     : [];
   const postponed = all.filter((m) => m.state === "postponed").sort((a, b) => a.round - b.round);
+  const catchUp = all
+    .filter((m) => m.round < current && (m.state === "scheduled" || m.state === "live"))
+    .sort(byKick);
 
   return {
     season,
@@ -286,6 +341,7 @@ function buildHnl(
     previousRound,
     previousRoundMatches,
     postponed,
+    catchUp,
     matches: all,
     officialSchedule: !!official?.length,
   };
@@ -328,11 +384,31 @@ async function getSnapshot(): Promise<HnlSnapshot | null> {
   return res ? res.data : null;
 }
 
-function fromSnapshot(snap: HnlSnapshot, official: OfficialHnlMatch[] | null): Sourced<HnlData> {
-  const current = snap.nextRound > 0 ? Math.min(ROUNDS_PER_SEASON, snap.nextRound) : ROUNDS_PER_SEASON;
+/**
+ * Laufende Runde aus dem Schnappschuss. Ältere Schnappschüsse enden bei der von
+ * TheSportsDB genannten "nächsten" Runde – war das ein Nachholspiel (30.11.2026: Runde 2),
+ * fehlen die späteren Runden: dann Fehler, damit direkt geladen wird statt einer
+ * Tabelle aus Runde 1–2.
+ */
+async function snapshotCurrent(snap: HnlSnapshot, official: OfficialHnlMatch[] | null, at: number): Promise<number> {
+  const events = applyOfficialSchedule(snap.events, official);
+  const byRound = new Map<number, TsdbEvent[]>();
+  for (const e of events) {
+    const r = Number(e.intRound) || 0;
+    byRound.set(r, [...(byRound.get(r) ?? []), e]);
+  }
+  try {
+    return await resolveCurrentRound(snap.nextRound, (r) => byRound.get(r) ?? null, at);
+  } catch {
+    throw new Error("HNL snapshot: incomplete (later rounds missing)");
+  }
+}
+
+async function fromSnapshot(snap: HnlSnapshot, official: OfficialHnlMatch[] | null): Promise<Sourced<HnlData>> {
   // Spielstatus zum Abrufzeitpunkt bewerten – sonst würden seither beendete Spiele
   // ohne Ergebnis fälschlich als "verschoben" erscheinen. "Stand" zeigt diesen Zeitpunkt.
   const at = Date.parse(snap.fetchedAt);
+  const current = await snapshotCurrent(snap, official, at);
   return { data: buildHnl(snap.season, current, snap.events, at, official), fetchedAt: snap.fetchedAt };
 }
 
@@ -404,7 +480,7 @@ async function snapshotWithMatchday(
 ): Promise<Sourced<HnlData>> {
   const md = await applyMatchday(snap.events, now);
   if (!md.fetchedAt) return fromSnapshot(snap, official);
-  const current = snap.nextRound > 0 ? Math.min(ROUNDS_PER_SEASON, snap.nextRound) : ROUNDS_PER_SEASON;
+  const current = await snapshotCurrent({ ...snap, events: md.events }, official, now);
   return { data: buildHnl(snap.season, current, md.events, now, official), fetchedAt: md.fetchedAt };
 }
 

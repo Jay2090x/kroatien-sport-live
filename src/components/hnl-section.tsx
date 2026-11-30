@@ -147,6 +147,16 @@ export function HnlSection({
           </ul>
         </>
       )}
+      {d.catchUp.length > 0 && (
+        <>
+          <h3>{t.hnl.catchUp(d.catchUp.length)}</h3>
+          <ul className="fixtures">
+            {d.catchUp.map((m) => (
+              <Fixture key={m.id} m={m} lang={lang} t={t} clip={clipFor[`m-hnl-${m.id}`]} />
+            ))}
+          </ul>
+        </>
+      )}
       {d.previousRound && d.previousRoundMatches.length > 0 && (
         <details className="prev" open={d.previousRoundMatches.some((m) => clipFor[`m-hnl-${m.id}`]) || undefined}>
           <summary>{t.hnl.prevRound(d.previousRound)}</summary>

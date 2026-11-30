@@ -89,6 +89,7 @@ const de = {
       "Aus den Einzelergebnissen berechnet; bei Punktgleichheit nach Tordifferenz und Toren gereiht (offiziell zählt teils der direkte Vergleich).",
     postponedList: "Verschoben:",
     fewerGames: (teams: string) => `${teams} mit weniger Spielen.`,
+    catchUp: (n: number): string => (n === 1 ? "Nachholspiel" : "Nachholspiele"),
     and: " und ",
   },
   news: {
@@ -286,6 +287,7 @@ const hr: Dict = {
       "Izračunato iz pojedinačnih rezultata; kod jednakog broja bodova poredak po gol-razlici i postignutim golovima (službeno ponegdje vrijedi međusobni omjer).",
     postponedList: "Odgođeno:",
     fewerGames: (teams: string) => `${teams} s manje odigranih utakmica.`,
+    catchUp: (n: number) => (n === 1 ? "Zaostala utakmica" : "Zaostale utakmice"),
     and: " i ",
   },
   news: {
