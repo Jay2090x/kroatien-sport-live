@@ -75,7 +75,19 @@ const SPAM =
 export const TV_GUIDE_SOURCE = /tele\.at|tvspielfilm|tv spielfilm|tv-?today|tv-?media|h(?:ö|oe)rzu|prisma\.de|klack\.de|tvmovie|tv movie|tv digital/i;
 // Ebenso indonesische Regionalportale mit maschinell übersetzten deutschen Titeln (27.11.2026: SuaraGarut.ID
 // "Leverkusen trifft erstmals auf Dinamo Zagreb und ehrt Kroaten-Legenden").
-const UNRELIABLE_SOURCE = /suara[a-z]*\.id|\bsuara\b|vietnam\.vn|baomoi|vietnamplus|vtc\.vn|znews|24h\.com\.vn|unione ?sarda|howl\.link|podtail|podbean|podcasts\.apple|spreaker/i;
+// FuPa = deutsches Amateurfußball-Portal: "Soldic (16) glänzt erneut – Schwabenritter & Landsberg holen
+// Heimremis" (live 29./30.11.2026) stand als 🥋 UFC unter den Sport-Schlagzeilen – ein Amateurkicker, nicht Roberto Soldić.
+const UNRELIABLE_SOURCE = /suara[a-z]*\.id|\bsuara\b|vietnam\.vn|baomoi|vietnamplus|vtc\.vn|znews|24h\.com\.vn|unione ?sarda|howl\.link|podtail|podbean|podcasts\.apple|spreaker|\bfupa\b/i;
+
+/**
+ * Namensvettern beobachteter Sportler: KarloBag.eu "Lana Stanišić wechselt von Face TV zu Arena Sport 2026"
+ * (live 29./30.11.2026) stand als "Transfer" im Fußball-Feed – eine TV-Moderatorin, nicht Josip Stanišić.
+ * Solche Erwähnungen zählen nicht als Bezug (Titel wird ohne sie geprüft).
+ */
+const NAMESAKE = /\blana\s+stani[sš]i[cć]\p{L}*/giu;
+export function withoutNamesakes(title: string): string {
+  return title.replace(NAMESAKE, " ");
+}
 
 /**
  * Video-Reuploads fremder Kanäle (z. B. "A - B | Highlights 3. Liga | MAGENTA SPORT Kovacic (9nvLDcUBHQ)"):
@@ -264,6 +276,7 @@ async function loadHrt(): Promise<NewsItem[]> {
     }
     const iso = toIso(it.pubDate);
     if (!iso || EXCLUDE.test(it.title) || mentionsVienna(it.title)) continue;
+    if (withoutNamesakes(it.title) !== it.title && !CROATIAN.test(withoutNamesakes(it.title))) continue;
     let sport: Sport | "other" | null = null;
     if (path === "hrvatski-nogomet") sport = "football";
     else if (path === "medunarodni-nogomet") sport = CROATIAN.test(it.title) ? "football" : null;
@@ -291,15 +304,16 @@ async function loadGoogle(feed: (typeof GOOGLE_FEEDS)[number]): Promise<NewsItem
     if (EXCLUDE.test(title) || EXCLUDE.test(source) || UNRELIABLE_SOURCE.test(source) || TV_GUIDE_SOURCE.test(source) || looksEnglish(title)) continue;
     if (SPAM.test(title) || SPAM.test(source) || REUPLOAD.test(title) || LIVETICKER.test(title) || TVGUIDE.test(title) || mentionsVienna(title) || MATCHPAGE.test(title) || titleDateTooOld(title, iso)) continue;
     if (STUB.test(title)) continue;
-    if (!CROATIAN.test(title) && !isCroatianHeadline(title)) continue;
+    const rel = withoutNamesakes(title);
+    if (!CROATIAN.test(rel) && !isCroatianHeadline(rel)) continue;
     let sport: Sport | "other";
     if (feed.football) {
-      if (!footballRelevant(title)) continue;
+      if (!footballRelevant(rel)) continue;
       // Basketball-Ergebnis (z. B. "Zadar - Dinamo Zagreb 87:61") ist kein Fußball
       if (/\b\d{2,3}\s*:\s*\d{2,3}\b/.test(title)) continue;
       sport = "football";
     } else {
-      sport = sportOf(title, "other");
+      sport = sportOf(rel, "other");
       if (sport === "other") continue;
     }
     // Sprache des Titels prüfen: Google liefert in hl=de auch kroatische/englische Titel und umgekehrt
@@ -496,5 +510,5 @@ export async function loadNews(): Promise<NewsItem[]> {
 
 /** Gesamter Pool (alle Sportarten, beide Sprachen), 5 min gecacht. */
 export function getNews(): Promise<Sourced<NewsItem[]> | null> {
-  return cachedSource(["news-v24"], REVALIDATE.news, loadNews);
+  return cachedSource(["news-v25"], REVALIDATE.news, loadNews);
 }

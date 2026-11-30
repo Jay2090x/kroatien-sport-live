@@ -285,8 +285,20 @@ export async function loadHnl(now = Date.now(), official: OfficialHnlMatch[] | n
     const open = archived?.data.some((e) => mapTsdbEvent(e, now).state !== "finished");
     return open ? ((await getRound(season, r, false)) ?? archived) : archived;
   };
+  // Startwert: höchste Runde mit Ergebnis laut hnl.hr (spart das schrittweise Abfragen
+  // ab einem Nachholspiel der 2. Runde – aus Vercel ist jeder TheSportsDB-Abruf teuer).
+  // Nur Runden, in denen die Mehrheit gespielt ist (ein vorgezogenes Einzelspiel zählt nicht).
+  const perRound = new Map<number, { n: number; played: number }>();
+  for (const o of official ?? []) {
+    const c = perRound.get(o.round) ?? { n: 0, played: 0 };
+    c.n++;
+    if (o.homeScore != null) c.played++;
+    perRound.set(o.round, c);
+  }
+  const playedRounds = [...perRound].filter(([, c]) => c.played * 2 > c.n).map(([r]) => r);
+  const hint = playedRounds.length ? Math.min(ROUNDS_PER_SEASON, Math.max(...playedRounds)) : 0;
   const current = await resolveCurrentRound(
-    raw,
+    raw > 0 ? Math.max(raw, hint) : raw,
     async (r) => (await fetchRound(r, r + 4))?.data ?? null,
     now
   );
