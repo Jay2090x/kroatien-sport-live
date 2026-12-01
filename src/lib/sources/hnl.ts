@@ -108,7 +108,13 @@ export function applyOfficialSchedule(events: TsdbEvent[], official: OfficialHnl
   });
 }
 
-export function mapTsdbEvent(e: TsdbEvent, now = Date.now()): HnlMatch {
+/**
+ * `dataAt` = Abrufzeitpunkt der Rohdaten. Ein Spiel ohne Ergebnis gilt nur dann als
+ * verschoben, wenn es schon zum Abrufzeitpunkt längst vorbei war – sonst sind die Daten
+ * einfach älter als das Spiel (unstable_cache liefert nach langer Pause zuerst den alten
+ * Stand: Preview 01.12.2026 zeigte die gespielte 15. Runde mit Stand 25.11. als "Verschoben").
+ */
+export function mapTsdbEvent(e: TsdbEvent, now = Date.now(), dataAt = now): HnlMatch {
   const kickoff = kickoffOf(e);
   const status = (e.strStatus ?? "").toUpperCase().trim();
   const hs = num(e.intHomeScore);
@@ -121,7 +127,8 @@ export function mapTsdbEvent(e: TsdbEvent, now = Date.now()): HnlMatch {
   else if (hs != null && as != null && kickoff && Date.parse(kickoff) < now - 3 * 3600_000)
     state = "finished"; // Ergebnis vorhanden, Status fehlt
   else if (started && kickoff && Date.parse(kickoff) < now - 3 * 3600_000)
-    state = "postponed"; // längst vorbei, aber kein Ergebnis → als verschoben behandeln
+    // längst vorbei, aber kein Ergebnis → verschoben; waren die Daten älter, Ergebnis noch offen
+    state = Date.parse(kickoff) < Math.min(now, dataAt) - 3 * 3600_000 ? "postponed" : "scheduled";
   else state = started ? "live" : "scheduled";
 
   return {
@@ -171,7 +178,11 @@ export async function resolveCurrentRound(
   let r = Math.min(ROUNDS_PER_SEASON, nextRound);
   while (r < ROUNDS_PER_SEASON) {
     const evs = await load(r);
-    if (!evs || !roundDone(evs, now)) break;
+    // Runde nicht abrufbar → Fehler statt hier aufzuhören: lokaler Build 01.12.2026 mit
+    // hnl.hr- und TheSportsDB-Timeout (Startrunde 2 = Nachholspiel) ergab sonst wieder die
+    // Tabelle aus Runde 1–2 mit frischem "Stand".
+    if (!evs) throw new Error(`HNL: round ${r} unavailable`);
+    if (!roundDone(evs, now)) break;
     const nxt = await load(r + 1);
     if (!nxt) throw new Error(`HNL: round ${r + 1} unavailable`);
     if (!nxt.length) break;
@@ -315,7 +326,10 @@ export async function loadHnl(now = Date.now(), official: OfficialHnlMatch[] | n
     .map((r) => r?.fetchedAt ?? new Date(now).toISOString())
     .sort()[0];
   const md = await applyMatchday(rounds.flatMap((r) => r?.data ?? []), now);
-  return { data: buildHnl(season, current, md.events, now, official), fetchedAt: md.fetchedAt ?? fetchedAt };
+  return {
+    data: buildHnl(season, current, md.events, now, official, Date.parse(fetchedAt)),
+    fetchedAt: md.fetchedAt ?? fetchedAt,
+  };
 }
 
 /** Tabelle, aktuelle/letzte Runde und Nachholspiele aus den Rohdaten berechnen. */
@@ -324,9 +338,12 @@ function buildHnl(
   current: number,
   events: TsdbEvent[],
   now: number,
-  official: OfficialHnlMatch[] | null = null
+  official: OfficialHnlMatch[] | null = null,
+  dataAt = now
 ): HnlData {
-  const all = applyOfficialSchedule(events, official).map((e) => mapTsdbEvent(e, now));
+  const all = applyOfficialSchedule(events, official).map((e) =>
+    mapTsdbEvent(e, now, Number.isFinite(dataAt) ? dataAt : now)
+  );
   if (all.length < 5) throw new Error("TSDB: too few events");
 
   const teams = [...new Set(all.flatMap((m) => [m.home, m.away]))];
@@ -493,7 +510,10 @@ async function snapshotWithMatchday(
   const md = await applyMatchday(snap.events, now);
   if (!md.fetchedAt) return fromSnapshot(snap, official);
   const current = await snapshotCurrent({ ...snap, events: md.events }, official, now);
-  return { data: buildHnl(snap.season, current, md.events, now, official), fetchedAt: md.fetchedAt };
+  return {
+    data: buildHnl(snap.season, current, md.events, now, official, Date.parse(snap.fetchedAt)),
+    fetchedAt: md.fetchedAt,
+  };
 }
 
 /** HNL-Daten für die Seite; `null` = derzeit keine Daten. */
