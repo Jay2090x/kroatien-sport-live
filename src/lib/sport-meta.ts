@@ -241,6 +241,22 @@ export const TOURNAMENTS: Array<{
   url: string;
 }> = [
   {
+    // Frauen-Nationalteam: fehlte live am 03.12.2026 unter "Demnächst", obwohl die EM am 04.12. mit
+    // Österreich – Kroatien beginnt. Spielplan laut EHF (Gruppe D, Brno; Zeiten MEZ 18:00/18:00/20:30).
+    sport: "handball",
+    title: "Handball-EM der Frauen 2026",
+    from: "2026-12-03",
+    to: "2026-12-20",
+    where: "Polen, Rumänien, Tschechien, Slowakei, Türkei",
+    games: [
+      { start: "2026-12-04T17:00:00Z", home: "Österreich", away: "Kroatien", note: "Gruppe D, Brno" },
+      { start: "2026-12-06T17:00:00Z", home: "Tschechien", away: "Kroatien", note: "Gruppe D, Brno" },
+      { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno" },
+    ],
+    source: "EHF-Spielplan",
+    url: "https://ehfeuro.eurohandball.com/women/2026/teams/details/wtRitPvKWeOg5xrQVbnLmA/Croatia/",
+  },
+  {
     sport: "handball",
     title: "Handball-WM 2027",
     from: "2027-01-13",

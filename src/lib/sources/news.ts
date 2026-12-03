@@ -85,8 +85,22 @@ const UNRELIABLE_SOURCE = /suara[a-z]*\.id|\bsuara\b|vietnam\.vn|baomoi|vietnamp
  * Solche Erwähnungen zählen nicht als Bezug (Titel wird ohne sie geprüft).
  */
 const NAMESAKE = /\blana\s+stani[sš]i[cć]\p{L}*/giu;
+/**
+ * "Soldić" ohne Kampfsport-Bezug ist nicht Roberto Soldić (UFC): NN.de "Top-Talent Soldic in der Warteschleife:
+ * Kann ein 16-Jähriger die Club-Offensive beleben?" (live 03.12.2026 als 🥋 UFC unter Sport-Schlagzeilen, ein
+ * Nachwuchsfußballer), zuvor FuPa "Soldic (16) glänzt erneut …" (29./30.11.). Steht neben dem Namen Fußball-/
+ * Nachwuchs-Kontext und kein Kampfsport-Wort (oder Vorname Roberto), zählt der Name nicht.
+ */
+const SOLDIC = /\bsoldi[cć]\p{L}*/giu;
+const COMBAT_CONTEXT =
+  /\broberto\b|\bufc\b|\bmma\b|\bksw\b|\bone\s+(?:fc|championship)\b|oktagon|octagon|\bk\.?\s?o\.?\b|knock-?out|nokaut|kampf|k[äa]mpf|fight|borb|borac|borilač|borilac|weltergewicht|mittelgewicht|welterweight|middleweight|cage|kavez/iu;
+const SOLDIC_FOOTBALL_CONTEXT =
+  /talent|j[äa]hrig|\(\d{1,2}\)|offensive|defensive|\bclub|verein|\btor(e|jäger)?\b|fu(ß|ss)ball|nogomet|\bliga\b|bundesliga|\bfc[nb]?\b|\bfcn\b|kicker|nachwuchs|\bu-?\d{2}\b|remis|st[üu]rmer|mittelfeld|verteidiger|startelf|trainer|kader|elf\b/iu;
 export function withoutNamesakes(title: string): string {
-  return title.replace(NAMESAKE, " ");
+  let t = title.replace(NAMESAKE, " ");
+  if (SOLDIC.test(t) && !COMBAT_CONTEXT.test(t) && SOLDIC_FOOTBALL_CONTEXT.test(t)) t = t.replace(SOLDIC, " ");
+  SOLDIC.lastIndex = 0;
+  return t;
 }
 
 /**
@@ -510,5 +524,5 @@ export async function loadNews(): Promise<NewsItem[]> {
 
 /** Gesamter Pool (alle Sportarten, beide Sprachen), 5 min gecacht. */
 export function getNews(): Promise<Sourced<NewsItem[]> | null> {
-  return cachedSource(["news-v25"], REVALIDATE.news, loadNews);
+  return cachedSource(["news-v26"], REVALIDATE.news, loadNews);
 }
