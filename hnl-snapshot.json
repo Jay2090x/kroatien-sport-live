@@ -3,7 +3,8 @@
  "league": "4629",
  "season": "2026-2027",
  "nextRound": 16,
- "fetchedAt": "2026-12-05T04:45:20.713Z",
+ "currentRound": 16,
+ "fetchedAt": "2026-12-05T13:55:30.392Z",
  "events": [
   {
    "idEvent": "2482521",
