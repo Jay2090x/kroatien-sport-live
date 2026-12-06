@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "verify:hnl": "node scripts/verify-hnl.mjs",
     "refresh:bilanz": "node scripts/refresh-bilanz.mjs",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "verify:all": "node scripts/verify-all.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",
