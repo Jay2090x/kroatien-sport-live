@@ -3,6 +3,7 @@ import { fetchJson } from "../http";
 import { countryDe } from "../names";
 import { PLAYER_NAME } from "../players-meta";
 import { COMPETITION_DE, ESPN_CROATIA_ID, SITE_API, loadEspnCroatiaMatches } from "./espn";
+import { espnExtra, type EspnExtra } from "../match-report";
 
 /**
  * Live-Ticker für Länderspiele (ESPN-Spielbericht).
@@ -23,6 +24,8 @@ export interface TickerEvent {
   teamId: string | null;
   /** [Haupt-Akteur, zweiter Akteur] – Tor: [Schütze, Vorlage]; Wechsel: [rein, raus] */
   names: string[];
+  /** Elfmeterschießen-Versuch (zählt nicht als Tor des Spiels) */
+  shootout?: boolean;
 }
 
 export interface LineupPlayer {
@@ -53,6 +56,8 @@ export interface Ticker {
   home: TickerSide;
   away: TickerSide;
   events: TickerEvent[];
+  /** Zusatzdaten für den automatischen Kurzbericht */
+  extra?: EspnExtra;
   fetchedAt: string;
 }
 
@@ -99,6 +104,7 @@ interface RawSummary {
     type?: { text?: string };
     clock?: { displayValue?: string };
     team?: { id?: string };
+    shootout?: boolean;
     participants?: Array<{ athlete?: { id?: string; displayName?: string } }>;
   }>;
 }
@@ -160,6 +166,7 @@ export function parseTicker(json: RawSummary, eventId: string, slug: string, fet
       minute: minuteOf(k.clock?.displayValue ?? ""),
       teamId: k.team?.id ? String(k.team.id) : null,
       names: (k.participants ?? []).map((p) => name(p.athlete?.id ? String(p.athlete.id) : undefined, p.athlete?.displayName)),
+      ...(k.shootout ? { shootout: true } : {}),
     });
   }
   const statusName = (st?.name ?? "").toUpperCase();
@@ -178,6 +185,7 @@ export function parseTicker(json: RawSummary, eventId: string, slug: string, fet
     home: side("home"),
     away: side("away"),
     events,
+    extra: espnExtra(json as Parameters<typeof espnExtra>[0], state),
     fetchedAt,
   };
 }

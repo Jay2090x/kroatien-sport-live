@@ -9,6 +9,7 @@ import { badgeFor, type BadgeSpec } from "@/lib/club-badge";
 import { dataLabel, href, type Lang } from "@/lib/i18n";
 import { formatKickoff, formatTime } from "@/lib/time";
 import { gameT } from "@/lib/game-i18n";
+import { reportFromGame } from "@/lib/match-report-adapt";
 import { SOCCER_SLUG, gamePath, getGame, type Game, type GameEvent, type GameLineup, type Standing } from "@/lib/sources/game";
 
 const badge = (n: string, abbr: string | null): BadgeSpec => {
@@ -146,6 +147,7 @@ export async function GameView({ league, id, lang }: { league: string; id: strin
   const events = live ? [...g.events].reverse() : g.events;
   const croats = [...g.home.croats.map((n) => [n, H]), ...g.away.croats.map((n) => [n, A])];
   const sideName = (s: "home" | "away" | null) => (s === "home" ? H : s === "away" ? A : null);
+  const report = reportFromGame(g, lang);
   const anyCroat = g.lineups.some((l) => l.players.some((p) => p.croat)) || g.box.some((b) => b.rows.some((r) => r.croat));
 
   return (
@@ -199,6 +201,14 @@ export async function GameView({ league, id, lang }: { league: string; id: strin
             </p>
           )}
         </section>
+
+        {report && (
+          <section className="card" aria-labelledby="gm-report">
+            <h2 id="gm-report">{report.live ? T.autoReportLive : T.autoReport}</h2>
+            <p className="mr-text">{report.sentences.join(" ")}</p>
+            <p className="footnote">{T.autoNote(g.source)}</p>
+          </section>
+        )}
 
         {g.sport === "hnl" && (
           <section className="card">

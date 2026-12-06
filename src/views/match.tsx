@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { LiveTicker } from "@/components/fan/live-ticker";
+import { LiveMatchProvider, MatchReportCard } from "@/components/fan/live-match";
 import { ClipPlayer } from "@/components/highlights";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import { getTicker, LIVE_WINDOW, type Ticker, type TickerEvent } from "@/lib/sources/live";
@@ -115,6 +116,7 @@ export async function MatchView({ id, lang }: { id: string; lang: Lang }) {
       />
       <SiteHeader lang={lang} path={path} />
       <main lang={lang} className="container page-fan page-match">
+        <LiveMatchProvider initial={tk} poll={live}>
         <nav className="crumbs small" aria-label="Breadcrumb">
           <Link href={href(lang, "/")}>{SITE.name}</Link> › <Link href={href(lang, "/vatreni")}>{X.list}</Link> ›{" "}
           <span>{names.home} – {names.away}</span>
@@ -141,6 +143,9 @@ export async function MatchView({ id, lang }: { id: string; lang: Lang }) {
             </p>
           )}
         </section>
+
+        {/* Kurzbericht: Text steht vor allen Videos */}
+        <MatchReportCard initial={tk} names={names} lang={lang} title={X.autoReport} titleLive={X.autoReportLive} note={X.autoNote} />
 
         {tk.state !== "pre" && (
           <section className="card" aria-labelledby="sum-h">
@@ -195,6 +200,7 @@ export async function MatchView({ id, lang }: { id: string; lang: Lang }) {
           />
         </section>
         <MatchH2H opponentDe={croHome ? tk.away.name : tk.home.name} lang={lang} />
+        </LiveMatchProvider>
       </main>
       <SiteFooter lang={lang} />
     </>

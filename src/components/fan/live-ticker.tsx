@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { Ticker, TickerEvent, TickerSide } from "@/lib/sources/live";
 import type { FanDict } from "@/lib/fan/i18n";
+import { useLiveMatch } from "@/components/fan/live-match";
 import { Avatar } from "@/components/avatar";
 import { photoKey } from "@/lib/photos";
 import { BadgeView } from "@/components/badge-view";
@@ -11,7 +11,6 @@ import type { BadgeSpec } from "@/lib/club-badge";
 /** ESPN-Team-ID Kroatien – nur bei den Vatreni gibt es Porträts */
 const CRO_TEAM = "477";
 
-const POLL_MS = 120_000;
 const TZ = "Europe/Vienna";
 
 function hhmm(iso: string, locale: string): string {
@@ -105,32 +104,9 @@ export function LiveTicker({
   poll: boolean;
   oclock: string;
 }) {
-  const [tk, setTk] = useState<Ticker>(initial);
+  // Stand kommt vom LiveMatchProvider (lädt im Live-Fenster nach); ohne Provider gilt der Anfangsstand
+  const tk = useLiveMatch() ?? initial;
   const active = poll && tk.state !== "post";
-
-  useEffect(() => {
-    if (!active) return;
-    const run = async () => {
-      if (document.hidden) return;
-      try {
-        const r = await fetch(`/api/live?event=${encodeURIComponent(tk.eventId)}`, { cache: "no-store" });
-        if (!r.ok) return;
-        const j = (await r.json()) as { ticker: Ticker | null };
-        if (j.ticker && j.ticker.eventId === tk.eventId) setTk(j.ticker);
-      } catch {
-        /* nächster Versuch in 2 min */
-      }
-    };
-    const id = setInterval(run, POLL_MS);
-    const onVis = () => {
-      if (!document.hidden) run();
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [active, tk.eventId]);
 
   const teamName = (id: string | null) => (id === tk.home.id ? names.home : id === tk.away.id ? names.away : null);
   const status =
