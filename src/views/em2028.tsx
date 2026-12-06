@@ -17,7 +17,9 @@ export async function Em2028View({ lang }: { lang: Lang }) {
   const E = F.euro;
   const data = await getEuroQuali();
   const today = viennaYmd(new Date().toISOString());
-  const drawn = today > EURO2028.drawDate;
+  // Auslosung 18:00 MEZ, Dauer ca. 1–1,5 h → ab 2 h nach Beginn als erfolgt werten
+  // (nicht erst am Folgetag – sonst stünde am Abend des 06.12. noch „werden … ausgelost“).
+  const drawn = today > EURO2028.drawDate || Date.now() >= Date.parse(EURO2028.drawAt) + 2 * 3600_000;
   const firstFixture = data.fixtures.find((m) => m.state === "pre" && Date.parse(m.kickoff) > Date.now());
   const days = { lang, today: F.todayIs, one: F.days.one, many: F.days.many };
 

@@ -290,6 +290,28 @@ export function buildTimeline(
     }
     for (const t of sport.tournaments) {
       for (const g of t.games) {
+        // Kuratiertes Endergebnis (offizieller Spielbericht) → unter „Ergebnisse“ statt still verschwinden
+        // (live 05./06.12.: Österreich – Kroatien 25:26, Handball-EM der Frauen, fehlte).
+        const sc = g.score?.match(/^(\d+):(\d+)$/);
+        if (sc && Date.parse(g.start) <= now) {
+          if (recent(g.start)) {
+            const [h, a] = [Number(sc[1]), Number(sc[2])];
+            const cro = g.home === "Kroatien" ? h : g.away === "Kroatien" ? a : null;
+            const opp = g.home === "Kroatien" ? a : h;
+            res.push({
+              key: `tour-${t.sport}-${g.start}`,
+              sport: t.sport,
+              who: "Kroatien",
+              title: `${g.home} – ${g.away}`,
+              meta: [t.title, g.note].filter(Boolean).join(" · "),
+              start: g.start,
+              timeKnown: true,
+              result: g.score,
+              outcome: cro == null ? undefined : cro > opp ? "W" : cro < opp ? "L" : "D",
+            });
+          }
+          continue;
+        }
         if (Date.parse(g.start) < now - 3 * 3600_000) continue;
         up.push({
           key: `tour-${t.sport}-${g.start}`,

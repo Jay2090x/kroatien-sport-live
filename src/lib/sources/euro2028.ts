@@ -14,7 +14,10 @@ import type { GroupRow, NtMatch } from "./types";
  * aber nur, wenn ESPN dort schon die Saison "2028" führt).
  */
 export const EURO2028 = {
-  drawDate: "2026-12-06", // Sonntag, Belfast (ICC); Uhrzeit von UEFA noch nicht genannt
+  drawDate: "2026-12-06", // Sonntag, Belfast (ICC)
+  // Beginn laut UEFA.com (03.12.2026, „qualifying group stage draw: All you need to know“): 18:00 MEZ.
+  // Live 06.12. stand noch „Uhrzeit hat die UEFA noch nicht bekannt gegeben“.
+  drawAt: "2026-12-06T17:00:00Z",
   qualiFrom: "2027-03",
   qualiTo: "2027-11",
   playoffs: "2028-03",
@@ -24,6 +27,10 @@ export const EURO2028 = {
     {
       label: "UEFA.com, 17.09.2026",
       url: "https://www.uefa.com/euro2028/news/029f-1f2ff991e87b-345fffcd69c3-1000--uefa-euro-2028-qualifying-draw-to-take-place-in-belfast/",
+    },
+    {
+      label: "UEFA.com, 03.12.2026 – Auslosung: All you need to know",
+      url: "https://www.uefa.com/euro2028/news/02ab-222391e639b1-eada623fd7a9-1000--uefa-euro-2028-qualifying-group-stage-draw-all-you-need-to/",
     },
     {
       label: "UEFA.com – EURO 2028: All you need to know",

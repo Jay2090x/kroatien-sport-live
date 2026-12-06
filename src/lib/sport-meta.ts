@@ -236,7 +236,8 @@ export const TOURNAMENTS: Array<{
   from: string;
   to: string;
   where: string;
-  games: Array<{ start: string; home: string; away: string; note?: string }>;
+  /** score = Endstand Heim:Gast, nur aus offiziellem Spielbericht (dann unter „Ergebnisse“) */
+  games: Array<{ start: string; home: string; away: string; note?: string; score?: string }>;
   source: string;
   url: string;
 }> = [
@@ -249,7 +250,9 @@ export const TOURNAMENTS: Array<{
     to: "2026-12-20",
     where: "Polen, Rumänien, Tschechien, Slowakei, Türkei",
     games: [
-      { start: "2026-12-04T17:00:00Z", home: "Österreich", away: "Kroatien", note: "Gruppe D, Brno" },
+      // Ergebnis fehlte live 05./06.12. unter „Ergebnisse“: 25:26 laut EHF-Spielbericht Nr. 19
+      // (res.ehf.eu) und EHF-Spielbericht-Artikel vom 04.12. (Siebenmeter Tina Barišić nach Spielende).
+      { start: "2026-12-04T17:00:00Z", home: "Österreich", away: "Kroatien", note: "Gruppe D, Brno", score: "25:26" },
       { start: "2026-12-06T17:00:00Z", home: "Tschechien", away: "Kroatien", note: "Gruppe D, Brno" },
       { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno" },
     ],
