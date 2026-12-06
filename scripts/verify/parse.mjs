@@ -6,11 +6,11 @@ const INT = /^\d+$/;
 export const L10N = {
   de: {
     next: "Nächstes Länderspiel", lastRes: "Letzte Ergebnisse", upcoming: "Demnächst", results: "Ergebnisse",
-    vatScheduled: "Angesetzt", hnlHead: "Verein", stand: "Stand", postponed: "verschoben",
+    recent: "Zuletzt", vatScheduled: "Angesetzt", hnlHead: "Verein", stand: "Stand", postponed: "verschoben",
   },
   hr: {
     next: "Sljedeća utakmica reprezentacije", lastRes: "Posljednji rezultati", upcoming: "Uskoro", results: "Rezultati",
-    vatScheduled: "Zakazano", hnlHead: "Klub", stand: "Stanje", postponed: "odgođeno",
+    recent: "Nedavno", vatScheduled: "Zakazano", hnlHead: "Klub", stand: "Stanje", postponed: "odgođeno",
   },
 };
 
@@ -158,16 +158,21 @@ export function parseStand(t, lang, ref = new Date()) {
 }
 
 /** Abschnitt "Demnächst"/"Uskoro": Tagesüberschriften mit Uhrzeiten und Beschreibung.
- *  Endet bei "Ergebnisse"/"Rezultati", bei Schlagzeilen oder "Stand"; Einträge mit Ausgang (S/N/U bzw. P/N/I) sind Ergebnisse. */
+ *  Endet bei "Zuletzt"/"Nedavno", "Ergebnisse"/"Rezultati", Schlagzeilen oder "Stand".
+ *  Einträge mit Ausgang (S/N/U bzw. P/N/I) sind Ergebnisse. Endstände wie 18:26 nach einem
+ *  solchen Ausgang sind keine Uhrzeiten (live 06.12.2026: Handball Tschechien – Kroatien 18:26
+ *  unter „Zuletzt“ wurde sonst als Termin 18:26 Uhr unter Demnächst gewertet). */
 export function parseUpcoming(t, lang, ref = new Date()) {
   const L = L10N[lang];
   const i = t.indexOf(L.upcoming);
   if (i < 0) return null;
-  let j = t.findIndex((x, k) => k > i && (x === L.results || x === "Schlagzeilen" || x === "Naslovi" || x === L.stand));
+  const endHead = new Set([L.results, L.recent, "Schlagzeilen", "Naslovi", L.stand].filter(Boolean));
+  let j = t.findIndex((x, k) => k > i && endHead.has(x));
   if (j < 0) j = Math.min(t.length, i + 400);
   const items = [];
   let day = null, cur = null;
   const heading = /(?:^|·\s*)\p{L}+,\s*(\d{1,2})\.\s*(\p{L}+)$/u;
+  const isClock = (tok, prev) => /^([01]\d|2[0-3]):([0-5]\d)$/.test(tok) && !/^[SNUPI]$/.test(prev ?? "");
   const flush = () => {
     if (cur && !cur.raw.some((x) => /^[SNUPI]$/.test(x))) items.push({ day: cur.day, time: cur.time, start: cur.start, desc: cur.raw.filter((x) => x !== "·").slice(0, 6).join(" ") });
     cur = null;
@@ -176,7 +181,7 @@ export function parseUpcoming(t, lang, ref = new Date()) {
     const h = t[k].match(heading);
     if (h && monthIdx(h[2], lang)) { flush(); day = { d: +h[1], m: monthIdx(h[2], lang), label: t[k] }; continue; }
     if (!day) continue;
-    const tm = t[k].match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+    const tm = isClock(t[k], t[k - 1]) ? t[k].match(/^([01]\d|2[0-3]):([0-5]\d)$/) : null;
     const open = /^(Uhrzeit offen|vrijeme nije poznato)$/.test(t[k]);
     if (tm || open) {
       flush();

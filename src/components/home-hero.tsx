@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { VatreniData } from "@/lib/sources/vatreni";
-import { dict, href, type Lang } from "@/lib/i18n";
+import { dataLabel, dict, href, type Lang } from "@/lib/i18n";
 import { formatShortDate } from "@/lib/time";
 import { LiveCard, NextCard, outcome } from "./vatreni-section";
 
@@ -24,7 +24,7 @@ export function HomeHero({ data, lang }: { data: VatreniData; lang: Lang }) {
             <p className="hero-k">{lang === "hr" ? "Forma Vatrenih" : "Form der Vatreni"}</p>
             <ol className="form-strip" aria-label={form.map((y) => `${formatShortDate(y.x.kickoff, lang)}: ${L[y.o!]}`).join(", ")}>
               {[...form].reverse().map((y) => (
-                <li key={y.x.id} className={`form-chip form-${y.o}`} title={`${y.x.home} ${y.x.homeScore}:${y.x.awayScore} ${y.x.away}`} aria-hidden="true">
+                <li key={y.x.id} className={`form-chip form-${y.o}`} title={`${dataLabel(y.x.home, lang)} ${y.x.homeScore}:${y.x.awayScore} ${dataLabel(y.x.away, lang)}`} aria-hidden="true">
                   {SH[y.o!]}
                 </li>
               ))}
