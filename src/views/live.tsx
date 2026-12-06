@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { NoData } from "@/components/stand";
 import { Countdown } from "@/components/countdown";
 import { LiveTicker } from "@/components/fan/live-ticker";
+import { LiveMatchProvider } from "@/components/fan/live-match";
 import { getLiveOverview, getTicker, type Ticker } from "@/lib/sources/live";
 import { fan } from "@/lib/fan/i18n";
 import { dataLabel, dict, href, localeOf, type Lang } from "@/lib/i18n";
@@ -15,15 +16,17 @@ import { badgeFor } from "@/lib/club-badge";
 function TickerBlock({ tk, lang, poll }: { tk: Ticker; lang: Lang; poll: boolean }) {
   const t = dict(lang);
   return (
-    <LiveTicker
-      initial={tk}
-      labels={fan(lang).live}
-      locale={localeOf(lang)}
-      names={{ home: dataLabel(tk.home.name, lang), away: dataLabel(tk.away.name, lang) }}
-      badges={{ home: badgeFor(tk.home.name), away: badgeFor(tk.away.name) }}
-      poll={poll}
-      oclock={t.oclock}
-    />
+    <LiveMatchProvider initial={tk} poll={poll}>
+      <LiveTicker
+        initial={tk}
+        labels={fan(lang).live}
+        locale={localeOf(lang)}
+        names={{ home: dataLabel(tk.home.name, lang), away: dataLabel(tk.away.name, lang) }}
+        badges={{ home: badgeFor(tk.home.name), away: badgeFor(tk.away.name) }}
+        poll={poll}
+        oclock={t.oclock}
+      />
+    </LiveMatchProvider>
   );
 }
 

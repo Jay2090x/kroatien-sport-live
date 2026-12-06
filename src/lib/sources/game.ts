@@ -5,7 +5,9 @@ import { NBA_PLAYERS } from "../sport-meta";
 import { COMPETITION_DE } from "./espn";
 import { kindOf, type TickerKind } from "./live";
 import { minuteOf, hnlLivescore, scoreboardEvent, surname, trackedSoccer, withHnlLive } from "./live-bar";
-import { getHnl } from "./hnl";
+import { computeTable, getHnl } from "./hnl";
+import { hnlTableEffect } from "../hnl-effect";
+import { espnExtra, type EspnExtra, type TableLine } from "../match-report";
 
 /**
  * Spielseite für jedes Spiel aus der LIVE-Leiste (Vereinsspiele der Kroaten, NBA, HNL).
@@ -39,6 +41,8 @@ export interface GameEvent {
   /** ESPN-Athleten-IDs passend zu names */
   ids: string[];
   croat: boolean;
+  /** Elfmeterschießen-Versuch (zählt nicht als Tor des Spiels) */
+  shootout?: boolean;
 }
 export interface GamePlayer {
   id: string;
@@ -95,9 +99,12 @@ export interface Game {
   box: Array<{ side: "home" | "away"; cols: string[]; rows: BoxRow[] }>;
   standings: Standing[];
   round: number | null;
+  /** Zusatzdaten für den automatischen Kurzbericht (Halbzeitstand, Verlängerung, Karten, HNL-Tabellenwirkung) */
+  extra?: GameExtra;
   source: string;
   fetchedAt: string;
 }
+export type GameExtra = EspnExtra & { table?: { league: string; home: TableLine; away: TableLine } | null };
 
 /* ---------- ESPN ---------- */
 
@@ -112,7 +119,7 @@ interface RawSum {
     }>;
   };
   gameInfo?: { venue?: { fullName?: string; address?: { city?: string } } };
-  keyEvents?: Array<{ type?: { text?: string }; clock?: { displayValue?: string }; team?: { id?: string }; participants?: Array<{ athlete?: RawAth }> }>;
+  keyEvents?: Array<{ type?: { text?: string }; clock?: { displayValue?: string }; team?: { id?: string }; shootout?: boolean; participants?: Array<{ athlete?: RawAth }> }>;
   rosters?: Array<{
     team?: { id?: string };
     formation?: string;
@@ -209,6 +216,7 @@ export function parseEspnGame(j: RawSum, sport: "soccer" | "nba", league: string
       names: ps.map(nm),
       ids: ps.map((a) => String(a?.id ?? "")),
       croat: ps.some(isCro),
+      ...(k.shootout ? { shootout: true } : {}),
     });
   }
 
@@ -295,6 +303,7 @@ export function parseEspnGame(j: RawSum, sport: "soccer" | "nba", league: string
     box,
     standings,
     round: null,
+    extra: espnExtra(j as Parameters<typeof espnExtra>[0], state),
     source: "ESPN",
     fetchedAt,
   };
@@ -510,6 +519,13 @@ async function hnlGame(id: string): Promise<Game | null> {
         ]
       : [],
     round: m?.round ?? num(e.intRound),
+    extra: {
+      halfTime: null,
+      extraTime: false,
+      pens: null,
+      cards: null,
+      table: state === "post" && m && hnl ? hnlTableEffect(hnl.data.matches, hnl.data.table, m, computeTable) : null,
+    },
     source: "TheSportsDB",
     fetchedAt: ev.fetchedAt,
   };

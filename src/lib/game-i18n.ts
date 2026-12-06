@@ -68,6 +68,9 @@ const de = {
   back: { soccer: "← Legionäre", nba: "← Sport", hnl: "← HNL" },
   metaTitle: (h: string, a: string) => `${h} – ${a}: Live, Aufstellung & Tabelle`,
   metaDesc: (h: string, a: string, c: string) => `${h} gegen ${a} (${c}): Spielstand, Spielverlauf, Aufstellungen, Statistik und Tabelle – Kroaten im Fokus.`,
+  autoReport: "Kurzbericht",
+  autoReportLive: "Aktueller Stand",
+  autoNote: (src: string) => `Automatisch aus den Spieldaten (${src}) erstellt – nur belegte Angaben, nichts geschätzt.`,
   notFound: "Spiel nicht gefunden",
   notFoundText: "Zu diesem Spiel liefert die Quelle gerade keine Daten. Bitte später erneut versuchen.",
 };
@@ -142,6 +145,9 @@ const hr: GameDict = {
   back: { soccer: "← Legionari", nba: "← Sport", hnl: "← HNL" },
   metaTitle: (h: string, a: string) => `${h} – ${a}: uživo, postave i tablica`,
   metaDesc: (h: string, a: string, c: string) => `${h} protiv ${a} (${c}): rezultat, tijek utakmice, postave, statistika i tablica – u fokusu Hrvati.`,
+  autoReport: "Kratki izvještaj",
+  autoReportLive: "Trenutno stanje",
+  autoNote: (src: string) => `Automatski izrađeno iz podataka o utakmici (${src}) – samo provjerene informacije, ništa nije procijenjeno.`,
   notFound: "Utakmica nije pronađena",
   notFoundText: "Izvor trenutačno nema podataka o ovoj utakmici. Pokušajte ponovno kasnije.",
 };
