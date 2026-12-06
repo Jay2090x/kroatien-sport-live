@@ -235,7 +235,7 @@ export function FormCurve({ form, lang }: { form: FormPoint[]; lang: Lang }) {
       {form.some((f) => f.ownGoalMinutes.length || f.penMissMinutes.length || f.redMinute) && (
         <ul className="form-special small">
           {form.flatMap((f) => {
-            const d = `${formatShortDate(f.kickoff, lang)} ${f.label}`;
+            const d = `${formatShortDate(f.kickoff, lang)} ${dataLabel(f.label, lang)}`;
             return [
               ...f.ownGoalMinutes.map((m) => <li key={`og${f.kickoff}${m}`} className="ev-og">⚽ {X.ownGoal} {m} · {d}</li>),
               ...f.penMissMinutes.map((m) => <li key={`pm${f.kickoff}${m}`} className="ev-penmiss">✖ {X.penMiss} {m} · {d}</li>),

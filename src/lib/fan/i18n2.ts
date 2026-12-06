@@ -1,4 +1,4 @@
-import type { Lang } from "../i18n";
+import { dataLabel, type Lang } from "../i18n";
 import type { FormPoint } from "../sources/players";
 
 /** Texte für Fan-Paket (Spielseiten, Frauen/U21, Quiz, Formkurve) – DE | HR. */
@@ -20,7 +20,7 @@ const de = {
         ? "keine Spielerdaten"
         : `${min} Min., ${g} Tore, ${a} Vorlagen${known < all ? ` (Daten für ${known} von ${all} Spielen)` : ""}`,
     point: (f: FormPoint, date: string) =>
-      `${date} ${f.label}: ${
+      `${date} ${dataLabel(f.label, "de")}: ${
         f.minutes == null
           ? "keine Spielerdaten"
           : f.played === false
@@ -134,7 +134,7 @@ const hr: typeof de = {
         ? "nema podataka o igraču"
         : `${min} min., ${g} gol., ${a} asist.${known < all ? ` (podaci za ${known} od ${all} utakmica)` : ""}`,
     point: (f, date) =>
-      `${date} ${f.label}: ${
+      `${date} ${dataLabel(f.label, "hr")}: ${
         f.minutes == null
           ? "nema podataka"
           : f.played === false

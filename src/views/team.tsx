@@ -144,7 +144,7 @@ export async function TeamView({ team, lang }: { team: TeamKey; lang: Lang }) {
               <Stand fetchedAt={data.fetchedAt} source="ESPN" lang={lang} />
             </section>
             <section className="card" aria-labelledby="tt-h">
-              <h2 id="tt-h">{X.table}{data.table ? ` · ${data.table.title.replace(/Group/i, lang === "hr" ? "Skupina" : "Gruppe")}` : ""}</h2>
+              <h2 id="tt-h">{X.table}{data.table ? ` · ${dataLabel(data.table.title, lang)}` : ""}</h2>
               {data.table ? (
                 <div className="table-wrap">
                   <table className="table">
