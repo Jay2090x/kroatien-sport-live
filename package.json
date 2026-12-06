@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "verify:hnl": "node scripts/verify-hnl.mjs",
-    "refresh:bilanz": "node scripts/refresh-bilanz.mjs"
+    "refresh:bilanz": "node scripts/refresh-bilanz.mjs",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",
@@ -37,6 +38,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.20",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
