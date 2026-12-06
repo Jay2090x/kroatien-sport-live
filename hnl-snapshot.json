@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 16,
  "currentRound": 16,
- "fetchedAt": "2026-12-06T11:47:02.005Z",
+ "fetchedAt": "2026-12-06T19:33:45.157Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1011,26 +1011,26 @@
    "idEvent": "2482596",
    "strHomeTeam": "Dinamo Zagreb",
    "strAwayTeam": "Osijek",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "7",
+   "intAwayScore": "0",
    "intRound": "16",
    "strTimestamp": "2026-12-06T17:00:00",
    "dateEvent": "2026-12-06",
    "strTime": "17:00:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
    "idEvent": "2482599",
    "strHomeTeam": "Varaždin",
    "strAwayTeam": "HNK Gorica",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "0",
+   "intAwayScore": "0",
    "intRound": "16",
    "strTimestamp": "2026-12-06T14:00:00",
    "dateEvent": "2026-12-06",
    "strTime": "14:00:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
