@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 17,
  "currentRound": 17,
- "fetchedAt": "2026-12-09T22:03:57.333Z",
+ "fetchedAt": "2026-12-10T10:23:11.258Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1053,9 +1053,9 @@
    "intHomeScore": null,
    "intAwayScore": null,
    "intRound": "17",
-   "strTimestamp": "2026-12-12T17:00:00",
+   "strTimestamp": "2026-12-12T11:30:00",
    "dateEvent": "2026-12-12",
-   "strTime": "17:00:00",
+   "strTime": "11:30:00",
    "strStatus": "NS",
    "strPostponed": "no"
   },
