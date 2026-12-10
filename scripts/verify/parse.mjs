@@ -1,5 +1,5 @@
 // Parser für die sichtbaren Texte der Seite (DE und HR). Arbeiten auf Token-Listen aus core.tokens().
-import { monthIdx, nearestYear } from "./core.mjs";
+import { monthIdx, nearestYear, zoned } from "./core.mjs";
 
 const ABBR = /^[A-ZŠĐČĆŽ]{2,4}$/u;
 const INT = /^\d+$/;
@@ -14,13 +14,17 @@ export const L10N = {
   },
 };
 
-/** "Sa., 27. März, 20:45" / "sub, 27. ožu 20:45" → {day, month, hh, mm, date} */
+/** "Sa., 27. März, 20:45" / "sub, 27. ožu 20:45" → {day, month, hh, mm, date}; mit Jahr
+ *  ("Sa., 12. Juni 2027, 20:45" / "sub, 12. lip 2027. 20:45") wird das angegebene Jahr genommen.
+ *  Ohne Jahr: nächstliegendes Jahr zum Prüfzeitpunkt – das lag bei Terminen ~6 Monate voraus falsch
+ *  (live 10.12.2026: Kalender „Sa., 12. Juni, 20:45“ = 2027 als 12.06.2026 gewertet → FAIL). */
 export function parseKickoffText(txt, lang, ref = new Date()) {
-  const m = txt.match(/(\d{1,2})\.\s?(\p{L}+)\.?,?\s+(\d{2}):(\d{2})/u);
+  const m = txt.match(/(\d{1,2})\.\s?(\p{L}+)\.?(?:\s+(20\d{2})\.?)?,?\s+(\d{2}):(\d{2})/u);
   if (!m) return null;
   const month = monthIdx(m[2], lang);
   if (!month) return null;
-  return { day: +m[1], month, hh: +m[3], mm: +m[4], date: nearestYear(+m[1], month, ref, +m[3], +m[4]) };
+  const date = m[3] ? zoned(+m[3], month, +m[1], +m[4], +m[5]) : nearestYear(+m[1], month, ref, +m[4], +m[5]);
+  return { day: +m[1], month, year: m[3] ? +m[3] : null, hh: +m[4], mm: +m[5], date };
 }
 
 export function parseNextMatch(t, lang, ref) {

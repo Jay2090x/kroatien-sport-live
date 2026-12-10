@@ -62,8 +62,28 @@ const FIXTURE_ENTRY = { test: (t: string) => { const m = FIXTURE_RX.exec(t); ret
 /** Termineintrag "26.11. — UEFA Europa League: Dinamo Zagreb — Bayer 04 Leverkusen" (WDR) */
 const SCHEDULE_ENTRY = /^\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*[—–-]\s*[^:]{3,60}:\s*.{3,50}\s[—–-]\s.{3,50}$/;
 
-/** Ticket-Seiten: Goal.com "Tickets für A gegen B: Preise, Spielinfos, Last-Minute-Angebote" */
-const TICKET = /^tickets? (?:f[uü]r|for)\b|last-minute-angebote|tickets?.{0,20}preise|\bulaznice\b.{0,30}\b(?:prodaj|cijen|kupi)/iu;
+/**
+ * Ticket-Seiten: Goal.com "Tickets für A gegen B: Preise, Spielinfos, Last-Minute-Angebote";
+ * Event-/Ticketverkaufsseiten als Schlagzeile: KarloBag.eu "Tickets für Grše, 30. Dezember 2026 — Aquapark Shhhuma, Velika"
+ * (live 07.–10.12.2026 unter Musik & Film). Nur Titel, die MIT dem Ticketwort beginnen ("Tickets für …", "Ulaznice za …",
+ * "Eintrittskarten für …") – echte Meldungen über den Ticketverkauf ("Krenula prodaja ulaznica za koncert J. Lo …",
+ * "Nick Cave Šibenik 2027 - Drittes Konzert und Tickets") beginnen anders und bleiben.
+ */
+const TICKET_SALE_LEAD =
+  /^(?:tickets?|eintrittskarten|konzertkarten|ulaznice)\s+(?:f[uü]r|for|za)\b|^(?:kupi|kupite|kupnja)\s+ulaznic\p{L}*\s+za\b/iu;
+/** Listing-Form "Künstler, 30. Dezember 2026 — Veranstaltungsort, Ort" (Gedankenstrich zwischen Datum und Venue) */
+const EVENT_LISTING =
+  /,\s*\d{1,2}\.\s*(?:\d{1,2}\.|januar|jänner|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca)\s*20\d{2}\.?\s+[—–]\s+\p{L}/iu;
+const TICKET = new RegExp(
+  TICKET_SALE_LEAD.source +
+    "|last-minute-angebote|tickets?.{0,20}preise|\\bulaznice\\b.{0,30}\\b(?:prodaj|cijen|kupi)" +
+    "|\\b(?:tickets?|ulaznice|eintrittskarten)\\b.{0,80}" + EVENT_LISTING.source,
+  "iu"
+);
+/** Ticket-/Event-Verkaufsseite? (auch von der Kultur-Rubrik genutzt) */
+export function isTicketSaleTitle(title: string): boolean {
+  return TICKET.test(title.trim());
+}
 /** Kader-/Aufstellungsseiten: sport.de "… - Fußball - Kader 2027/2028", BILD "A gegen B Aufstellung - Nations League …", kicker.ch "Torhüter NK Varazdin | 1. HNL 2026/27" */
 const SQUAD =
   /[-–|]\s*(?:fu(?:ß|ss)ball\s*[-–|]\s*)?kader\s+20\d{2}\/(?:20)?\d{2}\s*$|\|\s*1\.\s*hnl\s+20\d{2}\/\d{2,4}\s*$|^aufstellung\s|\bgegen\b.{3,60}\baufstellung\s*[-–|]|^(?:kader|aufstellung|sastav)\s*[:–-]|\bsastav(?:i)?\s+(?:za|i)\b.{0,40}\b(?:raspored|utakmic)/iu;

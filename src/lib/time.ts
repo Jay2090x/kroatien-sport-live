@@ -12,6 +12,15 @@ export function formatKickoff(iso: string, lang: Lang = "de"): string {
   return fmt(iso, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }, lang);
 }
 
+/**
+ * Wie formatKickoff, aber immer mit Jahr: "Sa., 12. Juni 2027, 20:45" / "sub, 12. lip 2027. 20:45".
+ * Für Listen, die weit in die Zukunft reichen (Kalender „Nächste Termine“): ohne Jahr las sich
+ * „Sa., 12. Juni, 20:45“ (2027) im Dezember 2026 wie ein vergangener Termin.
+ */
+export function formatKickoffWithYear(iso: string, lang: Lang = "de"): string {
+  return fmt(iso, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }, lang);
+}
+
 /** "Do., 12. Nov." */
 export function formatDay(iso: string, lang: Lang = "de"): string {
   return fmt(iso, { weekday: "short", day: "numeric", month: "short" }, lang);

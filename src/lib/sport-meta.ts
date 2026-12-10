@@ -257,7 +257,10 @@ export const TOURNAMENTS: Array<{
       // (history.eurohandball.com / res.ehf.eu) und HRT Sport, 06.12. 20:48
       // („svladavši u Brnu domaćina Češku s 26-18 (16-9)“).
       { start: "2026-12-06T17:00:00Z", home: "Tschechien", away: "Kroatien", note: "Gruppe D, Brno", score: "18:26" },
-      { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno" },
+      // Ergebnis fehlte live 09./10.12. unter „Ergebnisse“: 23:38 (HZ 11:22) laut offiziellem EHF-Spielbericht Nr. 23
+      // (res.ehf.eu, „Women's EHF EURO 2026 Match No. 23“, CROATIA 23 : 38 NETHERLANDS, Halbzeit 11 : 22)
+      // und unabhängig bestätigt durch HRT Sport, 08.12. 23:37 („poražene su od Nizozemske s 23:38“).
+      { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno", score: "23:38" },
     ],
     source: "EHF-Spielplan",
     url: "https://ehfeuro.eurohandball.com/women/2026/teams/details/wtRitPvKWeOg5xrQVbnLmA/Croatia/",

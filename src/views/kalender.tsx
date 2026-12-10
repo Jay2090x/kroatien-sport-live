@@ -6,7 +6,7 @@ import { europeCalendar, vatreniCalendar, type CalendarFeed } from "@/lib/fan/ca
 import { fan } from "@/lib/fan/i18n";
 import { dict, href, type Lang } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
-import { formatKickoff } from "@/lib/time";
+import { formatKickoffWithYear } from "@/lib/time";
 
 function Feed({ title, path, feed, lang }: { title: string; path: string; feed: CalendarFeed | null; lang: Lang }) {
   const t = dict(lang);
@@ -32,7 +32,7 @@ function Feed({ title, path, feed, lang }: { title: string; path: string; feed: 
         <ul className="cal-list">
           {feed.upcoming.map((e) => (
             <li key={e.start + e.summary}>
-              <time dateTime={e.start}>{formatKickoff(e.start, lang)} {t.oclock}</time> · {e.summary}
+              <time dateTime={e.start}>{formatKickoffWithYear(e.start, lang)} {t.oclock}</time> · {e.summary}
             </li>
           ))}
         </ul>

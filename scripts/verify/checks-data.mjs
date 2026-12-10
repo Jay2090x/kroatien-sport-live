@@ -417,9 +417,17 @@ export function checkUpcoming(ctx) {
   }
   for (const [path, lang] of [["/kalender", "de"], ["/hr/kalender", "hr"]]) {
     const t = ctx.page(path).last.tokens;
-    const i = t.findIndex((x) => /^(Nächste Termine|Sljedeći termini|Sljedeći)/.test(x));
+    const heads = t.map((x, k) => (/^(Nächste Termine|Sljedeći termini)/.test(x) ? k : -1)).filter((k) => k >= 0);
     const dates = [];
-    if (i >= 0) for (const x of t.slice(i + 1, i + 40)) { const p = parseKickoffText(x, lang, now); if (p) dates.push({ txt: x, d: p.date }); }
+    // Beide Listen (Vatreni + Europacup) prüfen, je bis zur nächsten Überschrift bzw. 40 Tokens
+    for (const i of heads) {
+      for (const x of t.slice(i + 1, i + 40)) {
+        if (/^(So geht|Kako to funkcionira|Nächste Termine|Sljedeći termini)/.test(x)) break;
+        const p = parseKickoffText(x, lang, now);
+        if (p) dates.push({ txt: x, d: p.date });
+      }
+    }
+    const i = heads.length ? heads[0] : -1;
     const past = dates.filter((x) => x.d < now - 2 * H);
     if (i < 0) R.warn(S, `${path}: „Nächste Termine“ nicht gefunden`);
     else if (past.length) R.fail(S, `${path}: vergangene Termine unter „Nächste Termine“`, past.map((x) => x.txt).join("\n"));

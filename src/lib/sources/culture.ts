@@ -4,6 +4,7 @@ import type { Lang } from "../i18n";
 import { parseRss } from "./rss";
 import { detectLang } from "../lang-detect";
 import { looksEnglish, mentionsVienna } from "./news";
+import { isTicketSaleTitle } from "../news-filter/page-type";
 
 /**
  * "Musik & Film": Schlagzeilen über kroatische Musiker, Bands, Schauspieler, Filme und Festivals.
@@ -132,6 +133,8 @@ export async function loadFeed(f: (typeof FEEDS)[number]): Promise<CultureItem[]
     // kaputte Feed-Titel (Teaser-Reste, leere Überschrift) überspringen
     if (/:\s*-\s|^\p{Lu}\p{Ll}+ (Sie|Er|Es|Wir|Ihr) /u.test(title)) continue;
     if (!relevantCulture(title, f.section) || SPAM.test(source) || mentionsVienna(title) || looksEnglish(title) || title.length < 25) continue;
+    // Ticket-/Event-Verkaufsseiten sind keine Meldung (live 07.–10.12.2026: KarloBag.eu „Tickets für Grše, 30. Dezember 2026 — Aquapark Shhhuma, Velika“)
+    if (isTicketSaleTitle(title)) continue;
     const det = detectLang(title);
     if (det !== f.lang && !(det === null && !looksEnglish(title))) continue;
     out.push({ title, url: it.link, source, publishedAt: new Date(t).toISOString(), lang: f.lang, person: personOf(title) });
@@ -200,7 +203,7 @@ async function loadCulture(): Promise<CultureItem[]> {
 }
 
 export function getCulture(): Promise<Sourced<CultureItem[]> | null> {
-  return cachedSource(["culture-v6"], 1800, loadCulture);
+  return cachedSource(["culture-v7"], 1800, loadCulture);
 }
 
 /* ---------- Videos offizieller Künstler-/Festivalkanäle ---------- */

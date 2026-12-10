@@ -13,6 +13,20 @@ export interface CalendarFeed {
   upcoming: Array<{ start: string; summary: string }>;
 }
 
+/**
+ * „Nächste Termine“ auf /kalender: nur Termine ab jetzt, chronologisch, höchstens `limit`.
+ * (Die .ics-Datei selbst behält vergangene Spiele der letzten Monate als Historie.)
+ */
+export function upcomingEvents<T extends { start: string }>(events: T[], now: number, limit = 5): T[] {
+  return events
+    .filter((e) => {
+      const t = Date.parse(e.start);
+      return Number.isFinite(t) && t >= now;
+    })
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .slice(0, limit);
+}
+
 export async function vatreniCalendar(lang: Lang, now = Date.now()): Promise<CalendarFeed | null> {
   const nt = await cachedSource(["nt", "espn"], REVALIDATE.default, loadEspnCroatiaMatches);
   if (!nt) return null;
@@ -45,7 +59,7 @@ export async function vatreniCalendar(lang: Lang, now = Date.now()): Promise<Cal
   });
   return {
     ics,
-    upcoming: events.filter((e) => Date.parse(e.start) > now).slice(0, 5).map((e) => ({ start: e.start, summary: e.summary })),
+    upcoming: upcomingEvents(events, now).map((e) => ({ start: e.start, summary: e.summary })),
   };
 }
 
@@ -68,6 +82,6 @@ export async function europeCalendar(now = Date.now()): Promise<CalendarFeed | n
       events,
       now,
     }),
-    upcoming: events.filter((e) => Date.parse(e.start) > now).slice(0, 5).map((e) => ({ start: e.start, summary: e.summary })),
+    upcoming: upcomingEvents(events, now).map((e) => ({ start: e.start, summary: e.summary })),
   };
 }
