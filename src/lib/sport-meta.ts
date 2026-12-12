@@ -257,7 +257,7 @@ export const TOURNAMENTS: Array<{
       // (history.eurohandball.com / res.ehf.eu) und HRT Sport, 06.12. 20:48
       // („svladavši u Brnu domaćina Češku s 26-18 (16-9)“).
       { start: "2026-12-06T17:00:00Z", home: "Tschechien", away: "Kroatien", note: "Gruppe D, Brno", score: "18:26" },
-      { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno" },
+      { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno", score: "23:38" },
     ],
     source: "EHF-Spielplan",
     url: "https://ehfeuro.eurohandball.com/women/2026/teams/details/wtRitPvKWeOg5xrQVbnLmA/Croatia/",
