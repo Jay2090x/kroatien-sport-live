@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 17,
  "currentRound": 17,
- "fetchedAt": "2026-12-12T10:39:55.644Z",
+ "fetchedAt": "2026-12-13T02:27:48.589Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1050,26 +1050,26 @@
    "idEvent": "2482603",
    "strHomeTeam": "Slaven Belupo Koprivnica",
    "strAwayTeam": "Rudeš",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "1",
+   "intAwayScore": "2",
    "intRound": "17",
    "strTimestamp": "2026-12-12T11:30:00",
    "dateEvent": "2026-12-12",
    "strTime": "11:30:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
    "idEvent": "2482604",
    "strHomeTeam": "HNK Gorica",
    "strAwayTeam": "Istra 1961",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "2",
+   "intAwayScore": "0",
    "intRound": "17",
    "strTimestamp": "2026-12-12T14:00:00",
    "dateEvent": "2026-12-12",
    "strTime": "14:00:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
