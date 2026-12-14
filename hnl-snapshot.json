@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 17,
  "currentRound": 17,
- "fetchedAt": "2026-12-13T16:40:27.335Z",
+ "fetchedAt": "2026-12-14T06:51:29.015Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1089,13 +1089,13 @@
    "idEvent": "2482601",
    "strHomeTeam": "Osijek",
    "strAwayTeam": "Varaždin",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "2",
+   "intAwayScore": "1",
    "intRound": "17",
    "strTimestamp": "2026-12-13T17:00:00",
    "dateEvent": "2026-12-13",
    "strTime": "17:00:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
