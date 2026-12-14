@@ -258,6 +258,13 @@ export const TOURNAMENTS: Array<{
       // („svladavši u Brnu domaćina Češku s 26-18 (16-9)“).
       { start: "2026-12-06T17:00:00Z", home: "Tschechien", away: "Kroatien", note: "Gruppe D, Brno", score: "18:26" },
       { start: "2026-12-08T19:30:00Z", home: "Kroatien", away: "Niederlande", note: "Gruppe D, Brno" },
+      // Hauptrunde fehlte live am 14.12.2026 komplett (weder Ergebnisse 11./13.12. noch Termine 15./16.12.):
+      // Spielplan und Endstände laut EHF-Teamseite Kroatien (ehfeuro.eurohandball.com, Zeiten CET = MEZ)
+      // und EHF-Spielberichten: Kroatien – Schweden 18:24 (HZ 9:11), 11.12.; Kroatien – Polen 27:27 (HZ 15:17), 13.12.
+      { start: "2026-12-11T14:30:00Z", home: "Kroatien", away: "Schweden", note: "Hauptrunde Gruppe II, Katowice", score: "18:24" },
+      { start: "2026-12-13T14:30:00Z", home: "Kroatien", away: "Polen", note: "Hauptrunde Gruppe II, Katowice", score: "27:27" },
+      { start: "2026-12-15T19:30:00Z", home: "Kroatien", away: "Deutschland", note: "Hauptrunde Gruppe II, Katowice" },
+      { start: "2026-12-16T14:30:00Z", home: "Kroatien", away: "Frankreich", note: "Hauptrunde Gruppe II, Katowice" },
     ],
     source: "EHF-Spielplan",
     url: "https://ehfeuro.eurohandball.com/women/2026/teams/details/wtRitPvKWeOg5xrQVbnLmA/Croatia/",

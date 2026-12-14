@@ -523,6 +523,7 @@ const DATA_HR: Record<string, string> = {
   "Gruppe C, München": "Skupina C, München",
   "Handball-EM der Frauen 2026": "Žensko rukometno EP 2026.",
   "Gruppe D, Brno": "Skupina D, Brno",
+  "Hauptrunde Gruppe II, Katowice": "Glavna skupina II, Katowice",
   "Handball-EM-Qualifikation · Split": "Kvalifikacije za rukometni EP · Split",
   "Handball-EM-Qualifikation · Vantaa": "Kvalifikacije za rukometni EP · Vantaa",
   "NBA · Hauptrunde": "NBA · regularni dio",
