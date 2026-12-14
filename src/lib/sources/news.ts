@@ -307,5 +307,5 @@ export async function loadNews(trace?: RejectTrace): Promise<NewsItem[]> {
 
 /** Gesamter Pool (alle Sportarten, beide Sprachen), 5 min gecacht. */
 export function getNews(): Promise<Sourced<NewsItem[]> | null> {
-  return cachedSource(["news-v27"], REVALIDATE.news, () => loadNews());
+  return cachedSource(["news-v28"], REVALIDATE.news, () => loadNews());
 }

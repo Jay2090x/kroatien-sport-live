@@ -47,7 +47,7 @@ describe("Seitentyp: TV-Programm und Service", () => {
   const cases: Array<[string, string, string, string]> = [
     ["tele.at Programmzeitschrift (55b7838)", "Handball Damen Europameisterschaft 2026: Österreich - Kroatien", "tele.at", "page:tv_listing"],
     ["FR 'Wo läuft' (328680a)", "Dinamo Zagreb gegen Bayer 04 Leverkusen live im TV und Stream: Hier sehen Sie die Europa League", "Frankfurter Rundschau", "page:service_howto_watch"],
-    ["ZDF Livestream-Seite (bbfb01c)", "Frauenhandball-EM: Kroatien - Niederlande, 8. Dezember live", "ZDF", "page:tv_listing"],
+    ["ZDF Livestream-Seite (bbfb01c)", "Frauenhandball-EM: Kroatien - Niederlande, 8. Dezember live", "ZDF", "page:broadcast_page"],
     ["'heute im TV am' (d697f4c)", "Fußball heute im TV am Donnerstag, 26.11.: Leverkusen fordert Dinamo Zagreb", "FR", "page:tv_listing"],
     ["Anstoß/TV-Übertragung (e87d139)", "Gorica gegen Dinamo: Anstoß und TV-Übertragung auf HRT 2", "KarloBag.eu", "page:tv_listing"],
     ["WDR-Termineintrag (40383f1)", "26.11. — UEFA Europa League: Dinamo Zagreb — Bayer 04 Leverkusen", "WDR", "page:tv_listing"],
@@ -57,6 +57,39 @@ describe("Seitentyp: TV-Programm und Service", () => {
   ];
   for (const [why, title, source, reason] of cases)
     test(`${why}: ${title}`, () => assert.equal(rejected(title, source), reason));
+});
+
+describe("Seitentyp: Livestream-/Übertragungs-/Relive-Seiten der Sender", () => {
+  const cases: Array<[string, string, string]> = [
+    ["ZDF Livestream-Seite 14.12. (live auf /, /news, /sport)", "Handball-EM 2026 der Frauen: Hauptrunde, Kroatien - Deutschland, 15. Dezember", "ZDF"],
+    ["ZDF ohne Komma vor dem Datum", "Handball-EM 2026 der Frauen: Ungarn - Dänemark 14. Dezember live", "ZDF"],
+    ["ZDF Runde + live ohne Datum", "Handball-EM 2026 der Frauen: Hauptrunde, Montenegro - Norwegen live", "ZDF"],
+    ["ZDF Runde + Datum + live", "Handball-EM 2026 der Frauen: Hauptrunde, Niederlande - Deutschland, 16. Dezember live", "ZDF"],
+    ["ZDF 'live:' + 'im Stream'", "Handball-EM der Frauen 2026 live: Kroatien - Niederlande im Stream", "ZDF"],
+    ["ZDF 'im Relive'", "Handball-EM der Frauen 2026: Frankreich - Polen im Relive", "ZDF"],
+    ["ZDF 'live:' + 'im Relive'", "Handball-EM der Frauen 2026 live: Slowakei – Serbien im Relive", "ZDF"],
+    ["ZDF 'relive:'", "Handball-EM der Frauen 2026 relive: Schweden - Deutschland", "ZDF"],
+    ["ZDF 'im Relive:'", "Handball-EM der Frauen 2026 im Relive: Ungarn - Montenegro", "ZDF"],
+    ["ZDF relive Nations League", "Nations League der Frauen: Frankreich - Deutschland relive", "ZDF"],
+    ["ZDF ohne Doppelpunkt '<Wettbewerb>, <Runde> - A - B relive'", "DFB-Pokal, Achtelfinale - Bayer 04 Leverkusen - RB Leipzig relive", "ZDF"],
+  ];
+  for (const [why, title, source] of cases)
+    test(`${why}: ${title}`, () => assert.equal(rejected(title, source), "page:broadcast_page"));
+  test("echte Meldungen mit Runde, Datum, 'live' oder ' - ' bleiben", () => {
+    for (const [title, source] of [
+      ["Handball-EM: Slowenien feiert Auftaktsieg gegen Island", "ZDF"],
+      ["Handball-EM: Umkämpftes Remis zwischen Kroatien und Polen", "ZDF"],
+      ["Handball-EM: Schwedens Abwehrbollwerk hält gegen Kroatien", "ZDF"],
+      ["Handball-EM: Niederlande mit zwei Punkten in Hauptrunde", "ZDF"],
+      ["Handball-EM: ZDF überträgt zwei Hauptrundenspiele der DHB-Frauen", "ZDF Presseportal"],
+      ["Davis Cup 2026 heute live: Alexander Zverev holt dritten Sieg - Deutschland schlägt Kroatien mit 3:1", "Joyn"],
+      ["Napoli gegen Milan 1:1: Modrić leitet Pulisic-Tor ein", "KarloBag.eu"],
+      ["Osijek - Varaždin 2:1: Leon entscheidet das Spiel der HNL", "KarloBag.eu"],
+      ["Kroatiens Weg in die Hauptrunde der Frauen-Handball-EM", "KarloBag.eu"],
+      ["Champions League: Last-Minute-Beier: BVB dreht Spiel gegen Inter", "ZDF"],
+    ] as Array<[string, string]>)
+      assert.equal(rejected(title, source), null, title);
+  });
 });
 
 describe("Seitentyp: Spielplan-, Ergebnis-, Tabellen-, Ticket-, Kader-, Vergleichs- und Podcast-Seiten", () => {

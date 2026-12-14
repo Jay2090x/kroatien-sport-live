@@ -12,6 +12,7 @@ export type PageType =
   | "liveticker"
   | "ticker_event"
   | "tv_listing"
+  | "broadcast_page"
   | "service_howto_watch"
   | "fixture_page"
   | "result_page"
@@ -61,6 +62,44 @@ const FIXTURE_RX = /^[^:,|]{3,70}:\s*([^,:|\d]{3,40})\s[-–—]\s([^,:|\d]{3,40
 const FIXTURE_ENTRY = { test: (t: string) => { const m = FIXTURE_RX.exec(t); return !!m && looksLikeTeamName(m[1]) && looksLikeTeamName(m[2]); } };
 /** Termineintrag "26.11. — UEFA Europa League: Dinamo Zagreb — Bayer 04 Leverkusen" (WDR) */
 const SCHEDULE_ENTRY = /^\d{1,2}\.\d{1,2}\.(?:\d{2,4})?\s*[—–-]\s*[^:]{3,60}:\s*.{3,50}\s[—–-]\s.{3,50}$/;
+
+/**
+ * Livestream-/Übertragungs-/Relive-Seiten der Sender (ZDF, ORF, ARD …): Titel nennen nur Wettbewerb, ggf. Runde,
+ * die Begegnung und ggf. Datum/Programm-Marker – ohne Meldung. Google News liefert den og:title, der sich je Seite
+ * unterscheidet. Bisher erkannt nur "Wettbewerb: A - B, <Datum> live" (ZDF 25.11.2026). Durchgelassen wurden u. a.
+ * "Handball-EM 2026 der Frauen: Hauptrunde, Kroatien - Deutschland, 15. Dezember" (ZDF, live 14.12.2026 auf /, /news, /sport;
+ * Seite …/hauptrunde-kroatien-deutschland-15-dezember-2026-livestream-100, Text "Verfolgen Sie hier das Spiel …"),
+ * "…: Ungarn - Dänemark 14. Dezember live", "…: Hauptrunde, Montenegro - Norwegen live",
+ * "Handball-EM der Frauen 2026 live: Kroatien - Niederlande im Stream", "…: Frankreich - Polen im Relive".
+ *
+ * Allgemeines Muster: "<Wettbewerb>: [<Runde>, ] A - B [,| ][<Datum>] [live|relive|im Stream|Highlights …]"
+ * bzw. ohne Doppelpunkt "<Wettbewerb>, <Runde> - A - B relive". Verlangt wird mindestens ein Programm-Merkmal
+ * (Rundenangabe, Datum oder Marker), sonst bleibt es bei der Begegnungs-Überschrift (fixture_page).
+ * Beide Seiten der Begegnung müssen Teamnamen sein (keine Verben/Kleinschreibung), damit echte Meldungen wie
+ * "Davis Cup 2026 heute live: Alexander Zverev holt dritten Sieg - Deutschland schlägt Kroatien mit 3:1" bleiben.
+ */
+const BC_MONTH = String.raw`(?:j(?:ä|a)nner|januar|februar|m(?:ä|ae)rz|april|mai|juni|juli|august|september|oktober|november|dezember|\d{1,2}\.)`;
+const BC_DATE = String.raw`\d{1,2}\.\s*${BC_MONTH}(?:\s*20\d{2})?`;
+const BC_PHASE = String.raw`(?:(?:vor|haupt|zwischen|gruppen|final|platzierungs)runde|gruppenphase|achtelfinale|viertelfinale|halbfinale|(?:kleines\s+)?finale|spiel um platz \d+|\d+\.\s*(?:spieltag|runde)|gruppe\s+[a-h]\b)`;
+const BC_MARK = String.raw`(?:live(?:-?stream)?|re-?live|highlights|zusammenfassung|zeitversetzt|wiederholung|(?:im|als)\s+(?:live-?)?(?:livestream|stream|re-?live))`;
+const BC_COLON = new RegExp(
+  String.raw`^([^:|]{3,90}):\s*(?:(${BC_PHASE})(?:\s*,\s*${BC_PHASE})*\s*,?\s+)?(.+?)\s+[-–—]\s+(.+?)(?:(?:\s*,\s*|\s+)(${BC_DATE}))?(?:(?:\s*,\s*|\s+)(${BC_MARK}))?\s*$`,
+  "iu"
+);
+const BC_DASH = new RegExp(
+  String.raw`^([^:|]{3,60}?),\s*(${BC_PHASE})\s+[-–—]\s+(.+?)\s+[-–—]\s+(.+?)(?:\s+(${BC_DATE}))?\s+(${BC_MARK})\s*$`,
+  "iu"
+);
+const BC_PREFIX_MARK = new RegExp(String.raw`\b(?:live(?:-?stream)?|re-?live)\b|\bim\s+(?:live-?)?(?:stream|re-?live)\b`, "i");
+export function isBroadcastPage(title: string): boolean {
+  const t = title.replace(/\s+/g, " ").trim();
+  const m = BC_COLON.exec(t) ?? BC_DASH.exec(t);
+  if (!m) return false;
+  const [, prefix, phase, a, b, date, mark] = m;
+  if (!looksLikeTeamName(a) || !looksLikeTeamName(b)) return false;
+  if (BC_DASH.test(t) && !BC_COLON.test(t)) return true;
+  return !!(phase || date || mark || BC_PREFIX_MARK.test(prefix));
+}
 
 /** Ticket-Seiten: Goal.com "Tickets für A gegen B: Preise, Spielinfos, Last-Minute-Angebote" */
 const TICKET = /^tickets? (?:f[uü]r|for)\b|last-minute-angebote|tickets?.{0,20}preise|\bulaznice\b.{0,30}\b(?:prodaj|cijen|kupi)/iu;
@@ -127,6 +166,7 @@ export function classifyPage({ title, source, url }: PageInput): PageType | null
   if (TV_GUIDE_SOURCE.test(src) || TV_PROGRAM_MARK.test(title) || SCHEDULE_ENTRY.test(title) || PROGRAM_ENTRY.test(title)) return "tv_listing";
   if (/^(?:tor|gelbe karte|gelb-?rote karte|rote karte|elfmeter|wechsel)\s+[-–—]\s|\|\s*[a-z]{2,4}-[a-z]{2,4}\s*$/i.test(title)) return "ticker_event";
   if (LIVETICKER.test(title)) return "liveticker";
+  if (isBroadcastPage(title)) return "broadcast_page";
   if (TVGUIDE.test(title)) return /wo l(?:ä|ae)uft|hier sehen sie|wer (?:zeigt|überträgt)/i.test(title) ? "service_howto_watch" : "tv_listing";
   if (TICKET.test(title)) return "ticket_page";
   if (SQUAD.test(title)) return "squad_page";
