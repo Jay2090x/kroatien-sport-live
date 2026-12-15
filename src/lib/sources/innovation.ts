@@ -4,6 +4,7 @@ import type { Lang } from "../i18n";
 import { parseRss } from "./rss";
 import { detectLang } from "../lang-detect";
 import { looksEnglish, mentionsVienna } from "./news";
+import { UNRELIABLE_SOURCE } from "../news-filter";
 
 /**
  * "Kroatien innovativ": Schlagzeilen über kroatische Erfindungen, Forschung, Firmen,
@@ -103,7 +104,8 @@ export async function loadFeed(f: (typeof FEEDS)[number]): Promise<InnoItem[]> {
     const ok = f.tech
       ? !EXCLUDE.test(fold(title)) && !SPAM.test(title) && (relevant(title) || (STARTUP.test(fold(title)) && CROATIAN.test(fold(title))))
       : relevant(title);
-    if (!ok || mentionsVienna(title) || looksEnglish(title) || title.length < 25) continue;
+    // maschinell übersetzte Aggregatoren (z. B. Vietnam.vn) wie im Sport-News-Filter ausschließen
+    if (!ok || UNRELIABLE_SOURCE.test(source) || mentionsVienna(title) || looksEnglish(title) || title.length < 25) continue;
     const det = detectLang(title);
     // strikt: nur Titel in der Sprache des Feeds
     if (det !== f.lang && !(det === null && !looksEnglish(title))) continue;
@@ -135,6 +137,8 @@ function similar(a: Set<string>, b: Set<string>): boolean {
 export function pickInnovation(pool: InnoItem[], { lang, now = Date.now(), max = 12, perCompany = 2 }: { lang: Lang; now?: number; max?: number; perCompany?: number }): InnoItem[] {
   const own = pool
     .filter((n) => n.lang === lang)
+    // auch Einträge aus einem älteren Cache ohne Quellenprüfung aussortieren
+    .filter((n) => !UNRELIABLE_SOURCE.test(n.source))
     .filter((n) => {
       const age = now - Date.parse(n.publishedAt);
       return age >= -H && age <= 30 * 24 * H;
@@ -170,7 +174,7 @@ async function loadInnovation(): Promise<InnoItem[]> {
 }
 
 export function getInnovation(): Promise<Sourced<InnoItem[]> | null> {
-  return cachedSource(["innovation-v9"], 1800, loadInnovation);
+  return cachedSource(["innovation-v10"], 1800, loadInnovation);
 }
 
 /* ---------- Videos offizieller Firmenkanäle ---------- */
