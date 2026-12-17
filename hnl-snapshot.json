@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 18,
  "currentRound": 18,
- "fetchedAt": "2026-12-16T20:00:15.026Z",
+ "fetchedAt": "2026-12-17T01:26:26.250Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1112,41 +1112,28 @@
    "strPostponed": "no"
   },
   {
-   "idEvent": "2482605",
-   "strHomeTeam": "Rijeka",
-   "strAwayTeam": "Slaven Belupo Koprivnica",
-   "intHomeScore": null,
-   "intAwayScore": null,
-   "intRound": "18",
-   "strTimestamp": "2026-12-19T16:00:00",
-   "dateEvent": "2026-12-19",
-   "strTime": "16:00:00",
-   "strStatus": "NS",
-   "strPostponed": "no"
-  },
-  {
-   "idEvent": "2482606",
-   "strHomeTeam": "Dinamo Zagreb",
-   "strAwayTeam": "Hajduk Split",
-   "intHomeScore": null,
-   "intAwayScore": null,
-   "intRound": "18",
-   "strTimestamp": "2026-12-19T16:00:00",
-   "dateEvent": "2026-12-19",
-   "strTime": "16:00:00",
-   "strStatus": "NS",
-   "strPostponed": "no"
-  },
-  {
    "idEvent": "2482607",
    "strHomeTeam": "Istra 1961",
    "strAwayTeam": "Osijek",
    "intHomeScore": null,
    "intAwayScore": null,
    "intRound": "18",
-   "strTimestamp": "2026-12-19T16:00:00",
+   "strTimestamp": "2026-12-18T17:00:00",
+   "dateEvent": "2026-12-18",
+   "strTime": "17:00:00",
+   "strStatus": "NS",
+   "strPostponed": "no"
+  },
+  {
+   "idEvent": "2482605",
+   "strHomeTeam": "Rijeka",
+   "strAwayTeam": "Slaven Belupo Koprivnica",
+   "intHomeScore": null,
+   "intAwayScore": null,
+   "intRound": "18",
+   "strTimestamp": "2026-12-19T17:00:00",
    "dateEvent": "2026-12-19",
-   "strTime": "16:00:00",
+   "strTime": "17:00:00",
    "strStatus": "NS",
    "strPostponed": "no"
   },
@@ -1157,9 +1144,9 @@
    "intHomeScore": null,
    "intAwayScore": null,
    "intRound": "18",
-   "strTimestamp": "2026-12-19T16:00:00",
+   "strTimestamp": "2026-12-19T11:30:00",
    "dateEvent": "2026-12-19",
-   "strTime": "16:00:00",
+   "strTime": "11:30:00",
    "strStatus": "NS",
    "strPostponed": "no"
   },
@@ -1170,9 +1157,22 @@
    "intHomeScore": null,
    "intAwayScore": null,
    "intRound": "18",
-   "strTimestamp": "2026-12-19T16:00:00",
+   "strTimestamp": "2026-12-19T14:00:00",
    "dateEvent": "2026-12-19",
-   "strTime": "16:00:00",
+   "strTime": "14:00:00",
+   "strStatus": "NS",
+   "strPostponed": "no"
+  },
+  {
+   "idEvent": "2482606",
+   "strHomeTeam": "Dinamo Zagreb",
+   "strAwayTeam": "Hajduk Split",
+   "intHomeScore": null,
+   "intAwayScore": null,
+   "intRound": "18",
+   "strTimestamp": "2026-12-20T14:00:00",
+   "dateEvent": "2026-12-20",
+   "strTime": "14:00:00",
    "strStatus": "NS",
    "strPostponed": "no"
   }
