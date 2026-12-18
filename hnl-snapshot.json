@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 18,
  "currentRound": 18,
- "fetchedAt": "2026-12-18T15:21:17.896Z",
+ "fetchedAt": "2026-12-18T19:55:32.851Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1115,13 +1115,13 @@
    "idEvent": "2482607",
    "strHomeTeam": "Istra 1961",
    "strAwayTeam": "Osijek",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "1",
+   "intAwayScore": "3",
    "intRound": "18",
    "strTimestamp": "2026-12-18T17:00:00",
    "dateEvent": "2026-12-18",
    "strTime": "17:00:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
