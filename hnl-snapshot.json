@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 18,
  "currentRound": 18,
- "fetchedAt": "2026-12-19T18:58:38.170Z",
+ "fetchedAt": "2026-12-19T22:05:17.124Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1134,7 +1134,7 @@
    "strTimestamp": "2026-12-19T17:00:00",
    "dateEvent": "2026-12-19",
    "strTime": "17:00:00",
-   "strStatus": "2H",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
