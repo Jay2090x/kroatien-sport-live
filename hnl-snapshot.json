@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 18,
  "currentRound": 18,
- "fetchedAt": "2026-12-19T08:45:10.480Z",
+ "fetchedAt": "2026-12-19T14:47:45.716Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1141,26 +1141,26 @@
    "idEvent": "2482608",
    "strHomeTeam": "Rudeš",
    "strAwayTeam": "HNK Gorica",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "1",
+   "intAwayScore": "2",
    "intRound": "18",
    "strTimestamp": "2026-12-19T11:30:00",
    "dateEvent": "2026-12-19",
    "strTime": "11:30:00",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
    "idEvent": "2482609",
    "strHomeTeam": "Varaždin",
    "strAwayTeam": "Lokomotiva Zagreb",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "0",
+   "intAwayScore": "0",
    "intRound": "18",
    "strTimestamp": "2026-12-19T14:00:00",
    "dateEvent": "2026-12-19",
    "strTime": "14:00:00",
-   "strStatus": "NS",
+   "strStatus": "1H",
    "strPostponed": "no"
   },
   {
