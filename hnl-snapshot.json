@@ -4,7 +4,7 @@
  "season": "2026-2027",
  "nextRound": 18,
  "currentRound": 18,
- "fetchedAt": "2026-12-19T14:47:45.716Z",
+ "fetchedAt": "2026-12-19T18:58:38.170Z",
  "events": [
   {
    "idEvent": "2482521",
@@ -1128,13 +1128,13 @@
    "idEvent": "2482605",
    "strHomeTeam": "Rijeka",
    "strAwayTeam": "Slaven Belupo Koprivnica",
-   "intHomeScore": null,
-   "intAwayScore": null,
+   "intHomeScore": "2",
+   "intAwayScore": "1",
    "intRound": "18",
    "strTimestamp": "2026-12-19T17:00:00",
    "dateEvent": "2026-12-19",
    "strTime": "17:00:00",
-   "strStatus": "NS",
+   "strStatus": "2H",
    "strPostponed": "no"
   },
   {
@@ -1154,13 +1154,13 @@
    "idEvent": "2482609",
    "strHomeTeam": "Varaždin",
    "strAwayTeam": "Lokomotiva Zagreb",
-   "intHomeScore": "0",
-   "intAwayScore": "0",
+   "intHomeScore": "2",
+   "intAwayScore": "2",
    "intRound": "18",
    "strTimestamp": "2026-12-19T14:00:00",
    "dateEvent": "2026-12-19",
    "strTime": "14:00:00",
-   "strStatus": "1H",
+   "strStatus": "FT",
    "strPostponed": "no"
   },
   {
